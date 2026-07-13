@@ -1,0 +1,353 @@
+openapi: 3.1.0
+info:
+  title: Parakkat OS API
+  version: 0.1.0-design
+  description: |
+    Skeleton OpenAPI for Parakkat OS. Full operation schemas will be generated
+    from NestJS during implementation. This document locks module boundaries
+    and primary paths for the architecture approval phase.
+servers:
+  - url: https://api.parakkat.os/api/v1
+    description: Production (placeholder host)
+  - url: http://localhost:3001/api/v1
+    description: Local
+tags:
+  - name: Auth
+  - name: Tenants
+  - name: Analytics
+  - name: CRM
+  - name: Ecommerce
+  - name: Retail
+  - name: Hospitality
+  - name: Inventory
+  - name: Marketing
+  - name: Automation
+  - name: Notifications
+  - name: HR
+  - name: Finance
+  - name: Reports
+  - name: AI
+  - name: Voice
+  - name: Chatbot
+  - name: Audit
+paths:
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Login
+      operationId: authLogin
+      responses:
+        '200':
+          description: Authenticated session / tokens
+  /auth/refresh:
+    post:
+      tags: [Auth]
+      summary: Refresh tokens
+      operationId: authRefresh
+      responses:
+        '200':
+          description: New access token
+  /me:
+    get:
+      tags: [Auth]
+      summary: Current user profile and tenants
+      operationId: getMe
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Current user
+  /tenants:
+    get:
+      tags: [Tenants]
+      summary: List tenants for current user
+      operationId: listTenants
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Tenant list
+    post:
+      tags: [Tenants]
+      summary: Create tenant (super admin)
+      operationId: createTenant
+      security: [{ bearerAuth: [] }]
+      responses:
+        '201':
+          description: Created
+  /analytics/executive-summary:
+    get:
+      tags: [Analytics]
+      summary: Executive dashboard summary KPIs
+      operationId: getExecutiveSummary
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/From'
+        - $ref: '#/components/parameters/To'
+        - $ref: '#/components/parameters/LocationId'
+        - $ref: '#/components/parameters/TenantHeader'
+      responses:
+        '200':
+          description: KPI summary
+  /crm/customers:
+    get:
+      tags: [CRM]
+      summary: Search customers
+      operationId: listCustomers
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/TenantHeader'
+        - name: q
+          in: query
+          schema: { type: string }
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Customer page
+    post:
+      tags: [CRM]
+      summary: Create customer
+      operationId: createCustomer
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/TenantHeader'
+      responses:
+        '201':
+          description: Created
+  /crm/customers/{id}:
+    get:
+      tags: [CRM]
+      summary: Get customer
+      operationId: getCustomer
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/TenantHeader'
+        - $ref: '#/components/parameters/IdPath'
+      responses:
+        '200':
+          description: Customer
+  /crm/leads:
+    get:
+      tags: [CRM]
+      summary: List leads
+      operationId: listLeads
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Leads
+    post:
+      tags: [CRM]
+      summary: Create lead
+      operationId: createLead
+      security: [{ bearerAuth: [] }]
+      responses:
+        '201':
+          description: Created
+  /ecommerce/shopify/webhooks:
+    post:
+      tags: [Ecommerce]
+      summary: Shopify webhook ingress
+      operationId: shopifyWebhook
+      responses:
+        '200':
+          description: Accepted
+  /ecommerce/orders:
+    get:
+      tags: [Ecommerce]
+      summary: List ecommerce orders
+      operationId: listEcommerceOrders
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Orders
+  /retail/walk-ins:
+    post:
+      tags: [Retail]
+      summary: Capture walk-in
+      operationId: createWalkIn
+      security: [{ bearerAuth: [] }]
+      responses:
+        '201':
+          description: Created
+  /retail/invoices:
+    post:
+      tags: [Retail]
+      summary: Create retail invoice
+      operationId: createRetailInvoice
+      security: [{ bearerAuth: [] }]
+      responses:
+        '201':
+          description: Created
+  /hospitality/reservations:
+    get:
+      tags: [Hospitality]
+      summary: List reservations
+      operationId: listReservations
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Reservations
+    post:
+      tags: [Hospitality]
+      summary: Create reservation
+      operationId: createReservation
+      security: [{ bearerAuth: [] }]
+      responses:
+        '201':
+          description: Created
+  /inventory/stock:
+    get:
+      tags: [Inventory]
+      summary: List stock levels
+      operationId: listStock
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Stock
+  /marketing/campaigns:
+    get:
+      tags: [Marketing]
+      summary: List campaigns
+      operationId: listCampaigns
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Campaigns
+  /automation/workflows:
+    get:
+      tags: [Automation]
+      summary: List workflows
+      operationId: listWorkflows
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Workflows
+    post:
+      tags: [Automation]
+      summary: Create workflow
+      operationId: createWorkflow
+      security: [{ bearerAuth: [] }]
+      responses:
+        '201':
+          description: Created
+  /notifications/send:
+    post:
+      tags: [Notifications]
+      summary: Send notification
+      operationId: sendNotification
+      security: [{ bearerAuth: [] }]
+      responses:
+        '202':
+          description: Queued
+  /hr/employees:
+    get:
+      tags: [HR]
+      summary: List employees
+      operationId: listEmployees
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Employees
+  /finance/summary:
+    get:
+      tags: [Finance]
+      summary: Finance summary
+      operationId: getFinanceSummary
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Summary
+  /reports/run:
+    post:
+      tags: [Reports]
+      summary: Run report
+      operationId: runReport
+      security: [{ bearerAuth: [] }]
+      responses:
+        '202':
+          description: Report job accepted
+  /ai/assistant/chat:
+    post:
+      tags: [AI]
+      summary: Chat with AI assistant (SSE)
+      operationId: aiAssistantChat
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: SSE stream
+  /voice/twilio/voice:
+    post:
+      tags: [Voice]
+      summary: Twilio voice webhook
+      operationId: twilioVoiceWebhook
+      responses:
+        '200':
+          description: TwiML / OK
+  /chatbot/web/sessions:
+    post:
+      tags: [Chatbot]
+      summary: Start web chat session
+      operationId: startWebChatSession
+      responses:
+        '201':
+          description: Session created
+  /audit/logs:
+    get:
+      tags: [Audit]
+      summary: Query audit logs
+      operationId: listAuditLogs
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Audit logs
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    TenantHeader:
+      name: X-Tenant-Id
+      in: header
+      required: true
+      schema:
+        type: string
+        format: uuid
+    IdPath:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    From:
+      name: from
+      in: query
+      schema:
+        type: string
+        format: date
+    To:
+      name: to
+      in: query
+      schema:
+        type: string
+        format: date
+    LocationId:
+      name: locationId
+      in: query
+      schema:
+        type: string
+        format: uuid
+    Cursor:
+      name: cursor
+      in: query
+      schema:
+        type: string
+    Limit:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
