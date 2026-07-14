@@ -1,0 +1,65 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: parakkat-postgres
+    environment:
+      POSTGRES_USER: parakkat
+      POSTGRES_PASSWORD: parakkat
+      POSTGRES_DB: parakkat_os
+    ports:
+      - "5432:5432"
+    volumes:
+      - parakkat_pg:/var/lib/postgresql/data
+      - ./postgres/init-rls.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U parakkat -d parakkat_os"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: parakkat-redis
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  meilisearch:
+    image: getmeili/meilisearch:v1.12
+    container_name: parakkat-meilisearch
+    environment:
+      MEILI_MASTER_KEY: parakkat_dev_master_key
+      MEILI_ENV: development
+    ports:
+      - "7700:7700"
+    volumes:
+      - parakkat_meili:/meili_data
+
+  minio:
+    image: minio/minio:latest
+    container_name: parakkat-minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: parakkat
+      MINIO_ROOT_PASSWORD: parakkatsecret
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - parakkat_minio:/data
+
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: parakkat-mailpit
+    ports:
+      - "8025:8025"
+      - "1025:1025"
+
+volumes:
+  parakkat_pg:
+  parakkat_meili:
+  parakkat_minio:
