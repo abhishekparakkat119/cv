@@ -12,6 +12,12 @@ export const PERMISSIONS = [
   'security.apikey.manage',
   'crm.customer.read',
   'crm.customer.write',
+  'crm.lead.read',
+  'crm.lead.write',
+  'crm.task.read',
+  'crm.task.write',
+  'crm.appointment.read',
+  'crm.appointment.write',
   'dashboard.read',
 ] as const;
 
@@ -36,7 +42,18 @@ export type RoleCode = (typeof ROLE_CODES)[number];
 export const VERTICAL_PROFILES = ['retail_jewelry', 'hospitality', 'generic'] as const;
 export type VerticalProfile = (typeof VERTICAL_PROFILES)[number];
 
-/** Default permission grants per role (Phase 1 subset). */
+export const LEAD_STAGES = [
+  'new',
+  'contacted',
+  'qualified',
+  'appointment',
+  'won',
+  'lost',
+] as const;
+
+export type LeadStage = (typeof LEAD_STAGES)[number];
+
+/** Default permission grants per role. */
 export const ROLE_PERMISSION_MAP: Record<RoleCode, PermissionCode[]> = {
   super_admin: [...PERMISSIONS],
   tenant_admin: [
@@ -52,6 +69,12 @@ export const ROLE_PERMISSION_MAP: Record<RoleCode, PermissionCode[]> = {
     'security.apikey.manage',
     'crm.customer.read',
     'crm.customer.write',
+    'crm.lead.read',
+    'crm.lead.write',
+    'crm.task.read',
+    'crm.task.write',
+    'crm.appointment.read',
+    'crm.appointment.write',
     'dashboard.read',
   ],
   executive: [
@@ -60,6 +83,9 @@ export const ROLE_PERMISSION_MAP: Record<RoleCode, PermissionCode[]> = {
     'tenant.location.read',
     'audit.read',
     'crm.customer.read',
+    'crm.lead.read',
+    'crm.task.read',
+    'crm.appointment.read',
     'dashboard.read',
   ],
   store_manager: [
@@ -68,6 +94,12 @@ export const ROLE_PERMISSION_MAP: Record<RoleCode, PermissionCode[]> = {
     'tenant.location.read',
     'crm.customer.read',
     'crm.customer.write',
+    'crm.lead.read',
+    'crm.lead.write',
+    'crm.task.read',
+    'crm.task.write',
+    'crm.appointment.read',
+    'crm.appointment.write',
     'dashboard.read',
   ],
   salesperson: [
@@ -75,6 +107,12 @@ export const ROLE_PERMISSION_MAP: Record<RoleCode, PermissionCode[]> = {
     'tenant.location.read',
     'crm.customer.read',
     'crm.customer.write',
+    'crm.lead.read',
+    'crm.lead.write',
+    'crm.task.read',
+    'crm.task.write',
+    'crm.appointment.read',
+    'crm.appointment.write',
     'dashboard.read',
   ],
   ecommerce_manager: [
@@ -85,6 +123,7 @@ export const ROLE_PERMISSION_MAP: Record<RoleCode, PermissionCode[]> = {
   marketing_manager: [
     'tenant.read',
     'crm.customer.read',
+    'crm.lead.read',
     'dashboard.read',
   ],
   finance: [
@@ -101,12 +140,19 @@ export const ROLE_PERMISSION_MAP: Record<RoleCode, PermissionCode[]> = {
     'tenant.read',
     'crm.customer.read',
     'crm.customer.write',
+    'crm.lead.read',
+    'crm.lead.write',
+    'crm.task.read',
+    'crm.task.write',
+    'crm.appointment.read',
+    'crm.appointment.write',
     'dashboard.read',
   ],
   viewer: [
     'tenant.read',
     'tenant.location.read',
     'crm.customer.read',
+    'crm.lead.read',
     'dashboard.read',
   ],
 };

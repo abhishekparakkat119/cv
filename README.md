@@ -2,7 +2,7 @@
 
 AI-Powered Business Operating System for the Parakkat Group.
 
-**Current implementation status:** Phase 1 — Identity, Tenancy, Security (plus Phase 0 foundation).
+**Current implementation status:** Phase 2 — CRM Core (Phases 0–1 included).
 
 Architecture docs: [`docs/README.md`](./docs/README.md)
 
@@ -13,7 +13,7 @@ Architecture docs: [`docs/README.md`](./docs/README.md)
 - Web: Next.js (`apps/web`)
 - DB: PostgreSQL + Prisma (`packages/database`)
 - Cache/queues (infra ready): Redis
-- Search (infra ready): Meilisearch
+- Search: Meilisearch (optional; Postgres fallback)
 
 ## Quick start
 
@@ -32,7 +32,7 @@ pnpm db:generate
 pnpm db:migrate
 pnpm db:seed
 # optional RLS policies:
-pnpm --filter @parakkat/database exec tsx prisma/apply-rls.ts
+psql "$DATABASE_URL" -f packages/database/prisma/rls.sql
 
 # 5. Run
 pnpm dev
@@ -49,16 +49,16 @@ pnpm dev
 | `admin@parakkat.os` | `ChangeMe!123` | super_admin (Jewels + Resorts) |
 | `jewels.admin@parakkat.os` | `ChangeMe!123` | tenant_admin (Jewels) |
 
-## Phase 1 capabilities
+## Phase 2 capabilities
 
-- Multi-tenant login / refresh / logout
-- Tenant switcher
-- RBAC (roles + permissions)
-- TOTP MFA setup / verify
-- Locations per tenant
-- Audit log
-- PostgreSQL RLS SQL (`packages/database/prisma/rls.sql`)
+- Customer profiles (LTV, loyalty, consents, wishlist, store visits)
+- Lead pipeline board with stage moves
+- Tasks + reminders
+- Appointments
+- Communications timeline / notes
+- Customer search (Meilisearch when available, else Postgres)
+- CRM nav in OS shell
 
 ## Approval gate
 
-Reply `APPROVE PHASE 1` to continue to Phase 2 (CRM Core), or `REVISE: …` for changes.
+Reply `APPROVE PHASE 2` to continue to Phase 3 (Executive Dashboard), or `REVISE: …` for changes.

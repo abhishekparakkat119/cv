@@ -4,7 +4,7 @@
 
 ## Current Status
 
-**Phase 1 complete** (Identity, Tenancy, Security). Awaiting approval before Phase 2 (CRM).
+**Phase 2 complete** (CRM Core). Awaiting approval before Phase 3 (Executive Dashboard).
 
 Start here: **[docs/README.md](./docs/README.md)**
 
@@ -25,4 +25,4 @@ Reply on the PR or agent thread:
 - `REVISE: <notes>` — request design changes
 - `APPROVE WITH CHANGES: <notes>` — accept with modifications
 
-Reply `APPROVE PHASE 1` to continue to CRM, or `REVISE: …` for changes.
+Reply `APPROVE PHASE 2` to continue to Executive Dashboard, or `REVISE: …` for changes.

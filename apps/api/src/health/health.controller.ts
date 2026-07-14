@@ -15,7 +15,7 @@ export class HealthController {
     return {
       status: 'ok',
       service: 'parakkat-os-api',
-      phase: '1-identity-tenancy',
+      phase: '2-crm',
       timestamp: new Date().toISOString(),
     };
   }

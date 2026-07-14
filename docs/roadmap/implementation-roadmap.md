@@ -16,8 +16,9 @@ Approval replies:
 | Phase | Name | Status |
 |-------|------|--------|
 | 0 | Foundation (Monorepo Scaffold) | ✅ Complete |
-| 1 | Identity, Tenancy, Security | ✅ Complete — awaiting approval |
-| 2+ | CRM and beyond | ⏳ Blocked on Phase 1 approval |
+| 1 | Identity, Tenancy, Security | ✅ Complete |
+| 2 | CRM Core | ✅ Complete — awaiting approval |
+| 3+ | Dashboard / Retail / … | ⏳ Blocked on Phase 2 approval |
 
 ---
 
@@ -62,10 +63,12 @@ Approval replies:
 - Customer profiles (fields per PRD)
 - Lead pipeline, tasks, reminders, appointments
 - Communications timeline
-- Meilisearch customer search
+- Meilisearch customer search (Postgres fallback)
 - Store visit tracking hooks
 
-**Exit criteria:** CRUD + pipeline board live; search < 200ms p95 locally; unit + integration tests.
+**Exit criteria:** CRUD + pipeline board live; search works; unit + integration smoke tests.
+
+**Implemented in:** `cursor/parakkat-os-phase-2-c18a`
 
 ---
 

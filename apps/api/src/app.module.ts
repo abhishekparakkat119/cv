@@ -5,6 +5,7 @@ import { PrismaModule } from './shared/prisma/prisma.module';
 import { IdentityModule } from './modules/identity/identity.module';
 import { TenantModule } from './modules/tenant/tenant.module';
 import { AuditModule } from './modules/audit/audit.module';
+import { CrmModule } from './modules/crm/crm.module';
 
 @Module({
   imports: [
@@ -14,6 +15,7 @@ import { AuditModule } from './modules/audit/audit.module';
     IdentityModule,
     TenantModule,
     AuditModule,
+    CrmModule,
   ],
 })
 export class AppModule {}
