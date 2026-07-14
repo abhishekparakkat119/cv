@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { NotFoundError, ValidationError } from '@parakkat/domain';
 import { PrismaService } from '../../../shared/prisma/prisma.service';
 import { AuditService } from '../../audit/application/audit.service';
+import { LedgerService } from '../../finance/application/ledger.service';
 
 export type InvoiceLineInput = {
   sku?: string;
@@ -18,6 +19,7 @@ export class InvoicesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
+    private readonly ledger: LedgerService,
   ) {}
 
   async list(
@@ -233,6 +235,17 @@ export class InvoicesService {
           },
         });
       }
+
+      await this.ledger.postSale({
+        tenantId: input.tenantId,
+        amount: grandTotal,
+        occurredAt: invoice.issuedAt,
+        referenceType: 'retail_invoice',
+        referenceId: invoice.id,
+        memo: `Retail invoice ${invoice.invoiceNumber}`,
+        channel: 'offline',
+        tx,
+      });
 
       return invoice;
     });

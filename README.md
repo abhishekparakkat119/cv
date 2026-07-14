@@ -49,16 +49,14 @@ pnpm dev
 | `admin@parakkat.os` | `ChangeMe!123` | super_admin (Jewels + Resorts) |
 | `jewels.admin@parakkat.os` | `ChangeMe!123` | tenant_admin (Jewels) |
 
-## Phase 5 capabilities
+## Phase 6 capabilities
 
-- Shopify Admin token connect (encrypted at rest) + connection status
-- Demo/live sync trigger: products, variants, collections, coupons, abandoned carts, orders
-- Public webhook ingress with HMAC verification (`POST /ecommerce/shopify/webhooks`)
-- Order upsert → CRM customer match/create + LTV increment + `revenue_online` KPI
-- Wishlist linked to synced products (seed)
-- Basic ecommerce analytics (revenue, AOV, top products)
-- UI: `/ecommerce/connect`, products, orders, carts, coupons, analytics
+- Warehouses, stock list/movements, reorder suggestions, ageing buckets, stub forecast
+- Vendors + purchase orders with receive → stock + ledger (inventory/AP)
+- Retail invoices & Shopify orders post revenue ledger + deduct stock
+- Finance summary, cashflow, expenses, tax report stub
+- UI: `/inventory/*`, `/finance`
 
 ## Approval gate
 
-Reply `APPROVE PHASE 5` to continue to Phase 6 (Inventory + Finance), or `REVISE: …` for changes.
+Reply `APPROVE PHASE 6` to continue to Phase 7 (Notifications + Automation), or `REVISE: …` for changes.

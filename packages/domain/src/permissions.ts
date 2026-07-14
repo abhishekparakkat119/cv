@@ -38,6 +38,17 @@ export const PERMISSIONS = [
   'ecommerce.coupon.write',
   'ecommerce.sync.write',
   'ecommerce.analytics.read',
+  'inventory.stock.read',
+  'inventory.stock.write',
+  'inventory.vendor.read',
+  'inventory.vendor.write',
+  'inventory.po.read',
+  'inventory.po.write',
+  'finance.ledger.read',
+  'finance.ledger.write',
+  'finance.expense.read',
+  'finance.expense.write',
+  'finance.report.read',
 ] as const;
 
 export type PermissionCode = (typeof PERMISSIONS)[number];
@@ -135,6 +146,17 @@ export const ROLE_PERMISSION_MAP: Record<RoleCode, PermissionCode[]> = {
     'ecommerce.coupon.write',
     'ecommerce.sync.write',
     'ecommerce.analytics.read',
+    'inventory.stock.read',
+    'inventory.stock.write',
+    'inventory.vendor.read',
+    'inventory.vendor.write',
+    'inventory.po.read',
+    'inventory.po.write',
+    'finance.ledger.read',
+    'finance.ledger.write',
+    'finance.expense.read',
+    'finance.expense.write',
+    'finance.report.read',
   ],
   executive: [
     'identity.user.read',
@@ -156,6 +178,9 @@ export const ROLE_PERMISSION_MAP: Record<RoleCode, PermissionCode[]> = {
     'ecommerce.order.read',
     'ecommerce.cart.read',
     'ecommerce.analytics.read',
+    'inventory.stock.read',
+    'finance.ledger.read',
+    'finance.report.read',
   ],
   store_manager: [
     'identity.user.read',
@@ -228,6 +253,12 @@ export const ROLE_PERMISSION_MAP: Record<RoleCode, PermissionCode[]> = {
     'dashboard.read',
     'analytics.read',
     'analytics.export',
+    'inventory.stock.read',
+    'finance.ledger.read',
+    'finance.ledger.write',
+    'finance.expense.read',
+    'finance.expense.write',
+    'finance.report.read',
   ],
   hr_manager: [
     'identity.user.read',
@@ -259,6 +290,9 @@ export const ROLE_PERMISSION_MAP: Record<RoleCode, PermissionCode[]> = {
     'analytics.read',
     'ecommerce.product.read',
     'ecommerce.order.read',
+    'inventory.stock.read',
+    'finance.ledger.read',
+    'finance.report.read',
   ],
 };
 

@@ -4,6 +4,7 @@ import { normalizeEmail, normalizePhone } from '@parakkat/utils';
 import { Prisma } from '@parakkat/database';
 import { PrismaService } from '../../../shared/prisma/prisma.service';
 import { AuditService } from '../../audit/application/audit.service';
+import { LedgerService } from '../../finance/application/ledger.service';
 import { ShopifyConnectService } from './shopify-connect.service';
 import { shopifyHmacValid } from '../../../shared/crypto/field-crypto';
 import { demoShopifyCatalog } from './demo-catalog';
@@ -14,6 +15,7 @@ export class ShopifySyncService {
     private readonly prisma: PrismaService,
     private readonly connect: ShopifyConnectService,
     private readonly audit: AuditService,
+    private readonly ledger: LedgerService,
   ) {}
 
   async trigger(tenantId: string, actorUserId: string) {
@@ -483,12 +485,80 @@ export class ShopifySyncService {
             },
           });
         }
+
+        const warehouse = await this.ensureOnlineWarehouse(tx, tenantId);
+        for (const line of order.lines) {
+          if (!line.sku) continue;
+          let stock = await tx.stockItem.findUnique({
+            where: {
+              warehouseId_sku: { warehouseId: warehouse.id, sku: line.sku },
+            },
+          });
+          if (!stock) {
+            stock = await tx.stockItem.create({
+              data: {
+                tenantId,
+                warehouseId: warehouse.id,
+                sku: line.sku,
+                title: line.title,
+                onHand: 0,
+                reorderPoint: 2,
+              },
+            });
+          }
+          await tx.stockItem.update({
+            where: { id: stock.id },
+            data: { onHand: { decrement: line.qty } },
+          });
+          await tx.stockMovement.create({
+            data: {
+              tenantId,
+              warehouseId: warehouse.id,
+              stockItemId: stock.id,
+              sku: line.sku,
+              qtyDelta: -line.qty,
+              reason: 'sale',
+              referenceType: 'ecommerce_order',
+              referenceId: row.id,
+              occurredAt: row.placedAt ?? new Date(),
+            },
+          });
+        }
+
+        await this.ledger.postSale({
+          tenantId,
+          amount: grandTotal,
+          occurredAt: row.placedAt ?? new Date(),
+          referenceType: 'ecommerce_order',
+          referenceId: row.id,
+          memo: `Shopify order ${order.orderNumber ?? order.externalId}`,
+          channel: 'online',
+          tx,
+        });
       }
 
       return row;
     });
 
     return saved;
+  }
+
+  private async ensureOnlineWarehouse(
+    tx: Prisma.TransactionClient,
+    tenantId: string,
+  ) {
+    const code = 'WH-ONLINE';
+    const existing = await tx.warehouse.findUnique({
+      where: { tenantId_code: { tenantId, code } },
+    });
+    if (existing) return existing;
+    return tx.warehouse.create({
+      data: {
+        tenantId,
+        code,
+        name: 'Online Fulfillment',
+      },
+    });
   }
 
   private async matchCustomer(

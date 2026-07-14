@@ -33,6 +33,10 @@ const nav = [
   { href: '/ecommerce/abandoned-carts', label: 'Carts' },
   { href: '/ecommerce/coupons', label: 'Coupons' },
   { href: '/ecommerce/analytics', label: 'Ecom analytics' },
+  { href: '/inventory/stock', label: 'Stock' },
+  { href: '/inventory/purchase-orders', label: 'POs' },
+  { href: '/inventory/insights', label: 'Ageing' },
+  { href: '/finance', label: 'Finance' },
   { href: '/settings/users', label: 'Users' },
   { href: '/settings/roles', label: 'Roles' },
   { href: '/settings/audit', label: 'Audit' },
@@ -60,7 +64,7 @@ export default async function OsLayout({ children }: { children: React.ReactNode
       <aside className="w-64 border-r border-white/10 bg-ink-900/60 backdrop-blur-md p-5 flex flex-col gap-8">
         <div>
           <p className="font-display text-2xl text-brass-300">Parakkat OS</p>
-          <p className="text-xs text-mist-200/70 mt-1">Phase 5 · Shopify Ecommerce</p>
+          <p className="text-xs text-mist-200/70 mt-1">Phase 6 · Inventory + Finance</p>
         </div>
         <TenantSwitcher tenants={uniqueTenants} activeTenantId={active?.id ?? null} />
         <nav className="flex flex-col gap-1">

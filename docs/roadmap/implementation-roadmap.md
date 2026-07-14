@@ -20,8 +20,9 @@ Approval replies:
 | 2 | CRM Core | ✅ Complete |
 | 3 | Executive Dashboard + Analytics | ✅ Complete |
 | 4 | Offline Retail (Jewels) | ✅ Complete |
-| 5 | Ecommerce (Shopify) | ✅ Complete — awaiting approval |
-| 6+ | Inventory / … | ⏳ Blocked on Phase 5 approval |
+| 5 | Ecommerce (Shopify) | ✅ Complete |
+| 6 | Inventory + Finance | ✅ Complete — awaiting approval |
+| 7+ | Notifications / … | ⏳ Blocked on Phase 6 approval |
 
 ---
 
@@ -134,6 +135,8 @@ Approval replies:
 - Cashflow + basic tax report stubs
 
 **Exit criteria:** Stock deducts on invoice/order; finance summary matches sample sales.
+
+**Implemented in:** `cursor/parakkat-os-phase-6-c18a`
 
 ---
 

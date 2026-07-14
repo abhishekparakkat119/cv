@@ -15,7 +15,7 @@ export class HealthController {
     return {
       status: 'ok',
       service: 'parakkat-os-api',
-      phase: '5-ecommerce-shopify',
+      phase: '6-inventory-finance',
       timestamp: new Date().toISOString(),
     };
   }

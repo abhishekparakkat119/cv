@@ -247,3 +247,39 @@ DROP POLICY IF EXISTS shopify_webhook_events_tenant_isolation ON shopify_webhook
 CREATE POLICY shopify_webhook_events_tenant_isolation ON shopify_webhook_events
   USING (app_is_super_admin() OR tenant_id = app_current_tenant_id())
   WITH CHECK (app_is_super_admin() OR tenant_id = app_current_tenant_id());
+
+-- Inventory + Finance (Phase 6)
+ALTER TABLE vendors ENABLE ROW LEVEL SECURITY;
+ALTER TABLE vendors NO FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS vendors_tenant_isolation ON vendors;
+CREATE POLICY vendors_tenant_isolation ON vendors
+  USING (app_is_super_admin() OR tenant_id = app_current_tenant_id())
+  WITH CHECK (app_is_super_admin() OR tenant_id = app_current_tenant_id());
+
+ALTER TABLE purchase_orders ENABLE ROW LEVEL SECURITY;
+ALTER TABLE purchase_orders NO FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS purchase_orders_tenant_isolation ON purchase_orders;
+CREATE POLICY purchase_orders_tenant_isolation ON purchase_orders
+  USING (app_is_super_admin() OR tenant_id = app_current_tenant_id())
+  WITH CHECK (app_is_super_admin() OR tenant_id = app_current_tenant_id());
+
+ALTER TABLE purchase_order_lines ENABLE ROW LEVEL SECURITY;
+ALTER TABLE purchase_order_lines NO FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS purchase_order_lines_tenant_isolation ON purchase_order_lines;
+CREATE POLICY purchase_order_lines_tenant_isolation ON purchase_order_lines
+  USING (app_is_super_admin() OR tenant_id = app_current_tenant_id())
+  WITH CHECK (app_is_super_admin() OR tenant_id = app_current_tenant_id());
+
+ALTER TABLE ledger_entries ENABLE ROW LEVEL SECURITY;
+ALTER TABLE ledger_entries NO FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS ledger_entries_tenant_isolation ON ledger_entries;
+CREATE POLICY ledger_entries_tenant_isolation ON ledger_entries
+  USING (app_is_super_admin() OR tenant_id = app_current_tenant_id())
+  WITH CHECK (app_is_super_admin() OR tenant_id = app_current_tenant_id());
+
+ALTER TABLE expenses ENABLE ROW LEVEL SECURITY;
+ALTER TABLE expenses NO FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS expenses_tenant_isolation ON expenses;
+CREATE POLICY expenses_tenant_isolation ON expenses
+  USING (app_is_super_admin() OR tenant_id = app_current_tenant_id())
+  WITH CHECK (app_is_super_admin() OR tenant_id = app_current_tenant_id());

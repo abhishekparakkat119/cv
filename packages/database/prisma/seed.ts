@@ -173,6 +173,7 @@ async function seedTenantsAndUsers() {
   await seedAnalyticsDemo(jewels.id, admin.id, jewelsAdmin.id);
   await seedRetailDemo(jewels.id, admin.id, jewelsAdmin.id);
   await seedEcommerceDemo(jewels.id, admin.id);
+  await seedInventoryFinanceDemo(jewels.id, admin.id);
 
   console.log('Seeded tenants:', jewels.slug, resorts.slug);
   console.log(
@@ -821,6 +822,115 @@ async function seedEcommerceDemo(tenantId: string, actorUserId: string) {
   }
 
   console.log('Seeded ecommerce demo catalog for', tenantId, 'actor', actorUserId);
+}
+
+
+async function seedInventoryFinanceDemo(tenantId: string, actorUserId: string) {
+  const thrissur = await prisma.location.findFirst({ where: { tenantId, code: 'THR-01' } });
+  if (!thrissur) return;
+
+  let warehouse = await prisma.warehouse.findUnique({
+    where: { tenantId_code: { tenantId, code: 'WH-THR-01' } },
+  });
+  if (!warehouse) {
+    warehouse = await prisma.warehouse.create({
+      data: {
+        tenantId,
+        locationId: thrissur.id,
+        code: 'WH-THR-01',
+        name: 'Thrissur Flagship Floor Stock',
+      },
+    });
+  }
+
+  await prisma.stockItem.updateMany({
+    where: { tenantId, warehouseId: warehouse.id, sku: 'BRIDAL-NG-01' },
+    data: { unitCost: BigInt(12000000), lastReceivedAt: new Date(Date.now() - 20 * 86400000), reorderPoint: 3 },
+  });
+
+  let vendor = await prisma.vendor.findFirst({ where: { tenantId, name: 'Kerala Gold Refinery' } });
+  if (!vendor) {
+    vendor = await prisma.vendor.create({
+      data: {
+        tenantId,
+        name: 'Kerala Gold Refinery',
+        contact: { phone: '+914871234567', email: 'sales@kgr.example.com' },
+        notes: 'Primary bullion / jewellery supplier',
+      },
+    });
+  }
+
+  const existingPo = await prisma.purchaseOrder.findFirst({
+    where: { tenantId, poNumber: 'PO-2026-SEED' },
+  });
+  if (!existingPo) {
+    await prisma.purchaseOrder.create({
+      data: {
+        tenantId,
+        vendorId: vendor.id,
+        warehouseId: warehouse.id,
+        poNumber: 'PO-2026-SEED',
+        status: 'ordered',
+        orderedAt: new Date(),
+        expectedAt: new Date(Date.now() + 5 * 86400000),
+        subtotal: BigInt(24000000),
+        grandTotal: BigInt(24000000),
+        notes: 'Seed PO for Phase 6',
+        lines: {
+          create: [{
+            tenantId,
+            sku: 'BRIDAL-NG-01',
+            title: 'Rose-gold bridal necklace',
+            qtyOrdered: 2,
+            unitCost: BigInt(12000000),
+            lineTotal: BigInt(24000000),
+          }],
+        },
+      },
+    });
+  }
+
+  const expense = await prisma.expense.findFirst({
+    where: { tenantId, notes: 'Phase 6 seed rent' },
+  });
+  if (!expense) {
+    const row = await prisma.expense.create({
+      data: {
+        tenantId,
+        category: 'rent',
+        amount: BigInt(25000000),
+        incurredAt: new Date(),
+        vendorName: 'Thrissur Mall',
+        notes: 'Phase 6 seed rent',
+      },
+    });
+    await prisma.ledgerEntry.createMany({
+      data: [
+        {
+          tenantId,
+          accountCode: '5000-expense-rent',
+          direction: 'debit',
+          amount: row.amount,
+          memo: row.notes,
+          referenceType: 'expense',
+          referenceId: row.id,
+          occurredAt: row.incurredAt,
+        },
+        {
+          tenantId,
+          accountCode: '1000-cash',
+          direction: 'credit',
+          amount: row.amount,
+          memo: row.notes,
+          referenceType: 'expense',
+          referenceId: row.id,
+          occurredAt: row.incurredAt,
+        },
+      ],
+    });
+  }
+
+  console.log('Seeded inventory/finance demo for', tenantId, 'actor', actorUserId);
 }
 
 async function main() {
