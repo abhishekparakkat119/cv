@@ -77,22 +77,21 @@ export default function MarketingConnectPage() {
       {error && <p className="text-rose-300 text-sm">{error}</p>}
 
       <div className="grid sm:grid-cols-2 gap-3">
-        {[
-          ['Meta', status?.meta],
-          ['Google', status?.google],
-        ].map(([label, s]) => {
-          const row = s as Status['meta'] | undefined;
-          return (
-            <div key={String(label)} className="rounded-2xl border border-white/10 bg-ink-900/50 p-5">
-              <p className="text-sm text-mist-200">{label}</p>
-              <p className="font-medium mt-1">
-                {row?.connected
-                  ? `Connected · ${row.accountId ?? '—'} · ${row.mode ?? 'demo'}`
-                  : 'Not connected'}
-              </p>
-            </div>
-          );
-        })}
+        {(
+          [
+            { label: 'Meta', row: status?.meta },
+            { label: 'Google', row: status?.google },
+          ] as const
+        ).map(({ label, row }) => (
+          <div key={label} className="rounded-2xl border border-white/10 bg-ink-900/50 p-5">
+            <p className="text-sm text-mist-200">{label}</p>
+            <p className="font-medium mt-1">
+              {row?.connected
+                ? `Connected · ${row.accountId ?? '—'} · ${row.mode ?? 'demo'}`
+                : 'Not connected'}
+            </p>
+          </div>
+        ))}
       </div>
 
       <form

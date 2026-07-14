@@ -56,7 +56,7 @@ export class MarketingController {
   constructor(
     private readonly connect: MarketingConnectService,
     private readonly marketing: MarketingService,
-    private readonly conversions: ConversionService,
+    private readonly conversionService: ConversionService,
   ) {}
 
   @Get('status')
@@ -156,8 +156,8 @@ export class MarketingController {
 
   @Get('conversions')
   @RequirePermissions('marketing.attribution.read')
-  conversions(@RequestTenantId() tenantId: string) {
-    return this.conversions.list(tenantId);
+  listConversions(@RequestTenantId() tenantId: string) {
+    return this.conversionService.list(tenantId);
   }
 
   @Post('conversions/offline')
@@ -166,7 +166,7 @@ export class MarketingController {
     @RequestTenantId() tenantId: string,
     @Body() body: OfflineConversionDto,
   ) {
-    return this.conversions.emitOfflinePurchase({
+    return this.conversionService.emitOfflinePurchase({
       tenantId,
       customerId: body.customerId,
       invoiceId: body.invoiceId,
