@@ -5,6 +5,7 @@ import { Prisma } from '@parakkat/database';
 import { PrismaService } from '../../../shared/prisma/prisma.service';
 import { AuditService } from '../../audit/application/audit.service';
 import { LedgerService } from '../../finance/application/ledger.service';
+import { AutomationService } from '../../automation/application/automation.service';
 import { ShopifyConnectService } from './shopify-connect.service';
 import { shopifyHmacValid } from '../../../shared/crypto/field-crypto';
 import { demoShopifyCatalog } from './demo-catalog';
@@ -16,6 +17,7 @@ export class ShopifySyncService {
     private readonly connect: ShopifyConnectService,
     private readonly audit: AuditService,
     private readonly ledger: LedgerService,
+    private readonly automation: AutomationService,
   ) {}
 
   async trigger(tenantId: string, actorUserId: string) {
@@ -539,6 +541,35 @@ export class ShopifySyncService {
 
       return row;
     });
+
+    if (!existing) {
+      const payload = {
+        orderId: saved.id,
+        orderNumber: order.orderNumber ?? order.externalId,
+        amount: BigInt(order.grandTotal).toString(),
+        customerId: customer.id,
+        customerName:
+          [customer.firstName, customer.lastName].filter(Boolean).join(' ') ||
+          'Customer',
+        customerMobile: customer.mobile,
+        customerEmail: customer.email,
+        channel: 'online',
+      };
+      await this.automation
+        .dispatchEvent({
+          tenantId,
+          triggerType: 'OrderSynced',
+          payload,
+        })
+        .catch(() => undefined);
+      await this.automation
+        .dispatchEvent({
+          tenantId,
+          triggerType: 'CustomerPurchased',
+          payload,
+        })
+        .catch(() => undefined);
+    }
 
     return saved;
   }

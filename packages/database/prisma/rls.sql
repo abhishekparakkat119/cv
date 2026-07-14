@@ -283,3 +283,32 @@ DROP POLICY IF EXISTS expenses_tenant_isolation ON expenses;
 CREATE POLICY expenses_tenant_isolation ON expenses
   USING (app_is_super_admin() OR tenant_id = app_current_tenant_id())
   WITH CHECK (app_is_super_admin() OR tenant_id = app_current_tenant_id());
+
+-- Notifications + Automation (Phase 7)
+ALTER TABLE workflow_definitions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE workflow_definitions NO FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS workflow_definitions_tenant_isolation ON workflow_definitions;
+CREATE POLICY workflow_definitions_tenant_isolation ON workflow_definitions
+  USING (app_is_super_admin() OR tenant_id = app_current_tenant_id())
+  WITH CHECK (app_is_super_admin() OR tenant_id = app_current_tenant_id());
+
+ALTER TABLE workflow_runs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE workflow_runs NO FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS workflow_runs_tenant_isolation ON workflow_runs;
+CREATE POLICY workflow_runs_tenant_isolation ON workflow_runs
+  USING (app_is_super_admin() OR tenant_id = app_current_tenant_id())
+  WITH CHECK (app_is_super_admin() OR tenant_id = app_current_tenant_id());
+
+ALTER TABLE notification_templates ENABLE ROW LEVEL SECURITY;
+ALTER TABLE notification_templates NO FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS notification_templates_tenant_isolation ON notification_templates;
+CREATE POLICY notification_templates_tenant_isolation ON notification_templates
+  USING (app_is_super_admin() OR tenant_id = app_current_tenant_id())
+  WITH CHECK (app_is_super_admin() OR tenant_id = app_current_tenant_id());
+
+ALTER TABLE notification_dispatches ENABLE ROW LEVEL SECURITY;
+ALTER TABLE notification_dispatches NO FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS notification_dispatches_tenant_isolation ON notification_dispatches;
+CREATE POLICY notification_dispatches_tenant_isolation ON notification_dispatches
+  USING (app_is_super_admin() OR tenant_id = app_current_tenant_id())
+  WITH CHECK (app_is_super_admin() OR tenant_id = app_current_tenant_id());

@@ -21,8 +21,9 @@ Approval replies:
 | 3 | Executive Dashboard + Analytics | ✅ Complete |
 | 4 | Offline Retail (Jewels) | ✅ Complete |
 | 5 | Ecommerce (Shopify) | ✅ Complete |
-| 6 | Inventory + Finance | ✅ Complete — awaiting approval |
-| 7+ | Notifications / … | ⏳ Blocked on Phase 6 approval |
+| 6 | Inventory + Finance | ✅ Complete |
+| 7 | Notifications + Automation | ✅ Complete — awaiting approval |
+| 8+ | Marketing / … | ⏳ Blocked on Phase 7 approval |
 
 ---
 
@@ -151,6 +152,8 @@ Approval replies:
 - Dozen+ built-in recipes (post-purchase journey etc.)
 
 **Exit criteria:** Publish workflow; purchase trigger runs full journey in staging.
+
+**Implemented in:** `cursor/parakkat-os-phase-7-c18a`
 
 ---
 

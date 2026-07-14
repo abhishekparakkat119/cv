@@ -3,6 +3,7 @@ import { NotFoundError, ValidationError } from '@parakkat/domain';
 import { PrismaService } from '../../../shared/prisma/prisma.service';
 import { AuditService } from '../../audit/application/audit.service';
 import { LedgerService } from '../../finance/application/ledger.service';
+import { AutomationService } from '../../automation/application/automation.service';
 
 export type InvoiceLineInput = {
   sku?: string;
@@ -20,6 +21,7 @@ export class InvoicesService {
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
     private readonly ledger: LedgerService,
+    private readonly automation: AutomationService,
   ) {}
 
   async list(
@@ -258,6 +260,38 @@ export class InvoicesService {
       entityId: result.id,
       after: serializeInvoice(result),
     });
+
+    const customer = input.customerId
+      ? await this.prisma.customer.findFirst({
+          where: { id: input.customerId, tenantId: input.tenantId },
+        })
+      : null;
+    const payload = {
+      invoiceId: result.id,
+      orderNumber: result.invoiceNumber,
+      amount: grandTotal.toString(),
+      customerId: customer?.id,
+      customerName:
+        [customer?.firstName, customer?.lastName].filter(Boolean).join(' ') ||
+        'Customer',
+      customerMobile: customer?.mobile,
+      customerEmail: customer?.email,
+      channel: 'offline',
+    };
+    await this.automation
+      .dispatchEvent({
+        tenantId: input.tenantId,
+        triggerType: 'InvoiceIssued',
+        payload,
+      })
+      .catch(() => undefined);
+    await this.automation
+      .dispatchEvent({
+        tenantId: input.tenantId,
+        triggerType: 'CustomerPurchased',
+        payload,
+      })
+      .catch(() => undefined);
 
     return this.get(input.tenantId, result.id);
   }

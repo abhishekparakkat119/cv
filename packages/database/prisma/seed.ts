@@ -174,6 +174,7 @@ async function seedTenantsAndUsers() {
   await seedRetailDemo(jewels.id, admin.id, jewelsAdmin.id);
   await seedEcommerceDemo(jewels.id, admin.id);
   await seedInventoryFinanceDemo(jewels.id, admin.id);
+  await seedNotificationsAutomationDemo(jewels.id, admin.id);
 
   console.log('Seeded tenants:', jewels.slug, resorts.slug);
   console.log(
@@ -931,6 +932,85 @@ async function seedInventoryFinanceDemo(tenantId: string, actorUserId: string) {
   }
 
   console.log('Seeded inventory/finance demo for', tenantId, 'actor', actorUserId);
+}
+
+
+async function seedNotificationsAutomationDemo(tenantId: string, actorUserId: string) {
+  const templates: Array<{ channel: string; code: string; subject?: string; body: string }> = [
+    { channel: 'whatsapp', code: 'post_purchase_thanks', body: 'Thank you {{customerName}}! Your purchase of ₹{{amount}} is confirmed.' },
+    { channel: 'email', code: 'review_request', subject: 'How was your Parakkat experience?', body: 'Hi {{customerName}}, please leave a review for order {{orderNumber}}.' },
+    { channel: 'whatsapp', code: 'referral_invite', body: 'Share Parakkat with friends and earn loyalty points, {{customerName}}!' },
+    { channel: 'sms', code: 'cart_recovery_sms', body: 'You left items in your cart. Complete checkout today.' },
+    { channel: 'email', code: 'cart_recovery_email', subject: 'Your cart is waiting', body: 'Come back for {{customerName}} — exclusive bridal picks.' },
+    { channel: 'whatsapp', code: 'lead_follow_up', body: 'Following up on your enquiry, {{customerName}}.' },
+    { channel: 'sms', code: 'appt_reminder_24h', body: 'Reminder: appointment tomorrow.' },
+    { channel: 'whatsapp', code: 'appt_reminder_2h', body: 'See you in 2 hours at Parakkat Jewels.' },
+    { channel: 'whatsapp', code: 'birthday_offer', body: 'Happy birthday {{customerName}}! Enjoy WELCOME10.' },
+    { channel: 'email', code: 'winback_offer', subject: 'We miss you', body: 'A special offer awaits, {{customerName}}.' },
+    { channel: 'slack', code: 'stock_reorder_alert', body: 'Stock below reorder for SKU — check inventory.' },
+    { channel: 'slack', code: 'vip_walkin', body: 'VIP walk-in alert.' },
+    { channel: 'whatsapp', code: 'no_show_recovery', body: 'Sorry we missed you — reschedule anytime.' },
+    { channel: 'slack', code: 'offline_attribution_ping', body: 'Shopify order synced — ping offline attribution.' },
+    { channel: 'slack', code: 'negative_review', body: 'Negative review received — escalate.' },
+    { channel: 'slack', code: 'target_miss_alert', body: 'Store missed daily target.' },
+    { channel: 'whatsapp', code: 'resort_pre_arrival', body: 'Looking forward to hosting you soon.' },
+    { channel: 'email', code: 'resort_post_stay', subject: 'Thank you for staying', body: 'Share your review and book again.' },
+    { channel: 'push', code: 'salesperson_digest', body: 'Your daily tasks and targets are ready.' },
+  ];
+
+  for (const t of templates) {
+    await prisma.notificationTemplate.upsert({
+      where: {
+        tenantId_channel_code_locale: {
+          tenantId,
+          channel: t.channel,
+          code: t.code,
+          locale: 'en-IN',
+        },
+      },
+      update: { body: t.body, subject: t.subject },
+      create: {
+        tenantId,
+        channel: t.channel,
+        code: t.code,
+        locale: 'en-IN',
+        subject: t.subject,
+        body: t.body,
+      },
+    });
+  }
+
+  const existing = await prisma.workflowDefinition.findFirst({
+    where: { tenantId, recipeCode: 'post_purchase_journey' },
+  });
+  if (!existing) {
+    const graph = {
+      nodes: [
+        { id: 't', type: 'trigger', config: { event: 'CustomerPurchased' } },
+        { id: 'wa', type: 'send_notification', config: { channel: 'whatsapp', templateCode: 'post_purchase_thanks' } },
+        { id: 'd1', type: 'delay', config: { hours: 24 } },
+        { id: 'em', type: 'send_notification', config: { channel: 'email', templateCode: 'review_request' } },
+      ],
+      edges: [
+        { from: 't', to: 'wa' },
+        { from: 'wa', to: 'd1' },
+        { from: 'd1', to: 'em' },
+      ],
+    };
+    await prisma.workflowDefinition.create({
+      data: {
+        tenantId,
+        name: 'Post-purchase journey',
+        description: 'Seeded published journey for Phase 7',
+        status: 'published',
+        triggerType: 'CustomerPurchased',
+        recipeCode: 'post_purchase_journey',
+        graph,
+      },
+    });
+  }
+
+  console.log('Seeded notifications/automation demo for', tenantId, 'actor', actorUserId);
 }
 
 async function main() {

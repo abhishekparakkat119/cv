@@ -11,6 +11,8 @@ import { RetailModule } from './modules/retail/retail.module';
 import { EcommerceModule } from './modules/ecommerce/ecommerce.module';
 import { InventoryModule } from './modules/inventory/inventory.module';
 import { FinanceModule } from './modules/finance/finance.module';
+import { NotificationsModule } from './modules/notifications/notifications.module';
+import { AutomationModule } from './modules/automation/automation.module';
 
 @Module({
   imports: [
@@ -26,6 +28,8 @@ import { FinanceModule } from './modules/finance/finance.module';
     EcommerceModule,
     InventoryModule,
     FinanceModule,
+    NotificationsModule,
+    AutomationModule,
   ],
 })
 export class AppModule {}

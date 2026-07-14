@@ -1,6 +1,6 @@
 /**
- * Phase 3 worker — daily KPI rollup heartbeat.
- * Full invoice/order materialization arrives with Offline Retail + Ecommerce phases.
+ * Phase 7 worker — KPI rollup heartbeat + pending notification dispatch recount.
+ * Durable Temporal/BullMQ runners land as ops hardens; API inline saga covers journeys now.
  */
 import { PrismaClient } from '@parakkat/database';
 
@@ -44,12 +44,21 @@ async function main() {
     }
   }
 
+  const queued = await prisma.notificationDispatch.count({
+    where: { status: 'queued' },
+  });
+  const runsToday = await prisma.workflowRun.count({
+    where: { startedAt: { gte: periodStart } },
+  });
+
   // eslint-disable-next-line no-console
   console.log(
     JSON.stringify({
       service: 'parakkat-os-worker',
-      phase: 3,
+      phase: 7,
       status: 'rollup_complete',
+      queuedNotifications: queued,
+      workflowRunsToday: runsToday,
       tenants: tenants.map((t) => t.slug),
       timestamp: new Date().toISOString(),
     }),

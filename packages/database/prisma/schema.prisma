@@ -82,6 +82,10 @@ model Tenant {
   purchaseOrders         PurchaseOrder[]
   ledgerEntries          LedgerEntry[]
   expenses               Expense[]
+  workflowDefinitions    WorkflowDefinition[]
+  workflowRuns           WorkflowRun[]
+  notificationTemplates  NotificationTemplate[]
+  notificationDispatches NotificationDispatch[]
 
   @@map("tenants")
 }
@@ -1083,4 +1087,90 @@ model Expense {
   @@index([tenantId, incurredAt(sort: Desc)])
   @@index([tenantId, category])
   @@map("expenses")
+}
+
+// Notifications + Automation (Phase 7)
+model WorkflowDefinition {
+  id          String   @id @default(uuid()) @db.Uuid
+  tenantId    String   @map("tenant_id") @db.Uuid
+  name        String
+  description String?
+  status      String   @default("draft") // draft | published | archived
+  triggerType String   @map("trigger_type")
+  graph       Json
+  version     Int      @default(1)
+  recipeCode  String?  @map("recipe_code")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  tenant Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  runs   WorkflowRun[]
+
+  @@index([tenantId, status])
+  @@index([tenantId, triggerType])
+  @@map("workflow_definitions")
+}
+
+model WorkflowRun {
+  id             String    @id @default(uuid()) @db.Uuid
+  tenantId       String    @map("tenant_id") @db.Uuid
+  definitionId   String    @map("definition_id") @db.Uuid
+  status         String    @default("running") // running | succeeded | failed | cancelled
+  triggerPayload Json?     @map("trigger_payload")
+  stepResults    Json?     @map("step_results")
+  error          String?
+  startedAt      DateTime  @map("started_at")
+  finishedAt     DateTime? @map("finished_at")
+  engine         String    @default("inline_saga") // inline_saga | bullmq | temporal
+  createdAt      DateTime  @default(now()) @map("created_at")
+
+  tenant     Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  definition WorkflowDefinition @relation(fields: [definitionId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, startedAt(sort: Desc)])
+  @@index([definitionId, startedAt(sort: Desc)])
+  @@map("workflow_runs")
+}
+
+model NotificationTemplate {
+  id        String   @id @default(uuid()) @db.Uuid
+  tenantId  String   @map("tenant_id") @db.Uuid
+  channel   String   // email | whatsapp | sms | push | slack
+  code      String
+  locale    String   @default("en-IN")
+  subject   String?
+  body      String
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  tenant     Tenant                  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  dispatches NotificationDispatch[]
+
+  @@unique([tenantId, channel, code, locale])
+  @@index([tenantId, channel])
+  @@map("notification_templates")
+}
+
+model NotificationDispatch {
+  id                String    @id @default(uuid()) @db.Uuid
+  tenantId          String    @map("tenant_id") @db.Uuid
+  channel           String
+  toAddress         String    @map("to_address")
+  templateId        String?   @map("template_id") @db.Uuid
+  subject           String?
+  body              String?
+  status            String    @default("queued") // queued | sent | failed
+  provider          String?
+  providerMessageId String?   @map("provider_message_id")
+  error             String?
+  metadata          Json?
+  createdAt         DateTime  @default(now()) @map("created_at")
+  sentAt            DateTime? @map("sent_at")
+
+  tenant   Tenant                @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  template NotificationTemplate? @relation(fields: [templateId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, createdAt(sort: Desc)])
+  @@index([tenantId, channel, status])
+  @@map("notification_dispatches")
 }

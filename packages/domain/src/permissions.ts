@@ -49,6 +49,14 @@ export const PERMISSIONS = [
   'finance.expense.read',
   'finance.expense.write',
   'finance.report.read',
+  'automation.workflow.read',
+  'automation.workflow.write',
+  'automation.run.read',
+  'automation.run.write',
+  'notifications.template.read',
+  'notifications.template.write',
+  'notifications.send',
+  'notifications.dispatch.read',
 ] as const;
 
 export type PermissionCode = (typeof PERMISSIONS)[number];
@@ -157,6 +165,14 @@ export const ROLE_PERMISSION_MAP: Record<RoleCode, PermissionCode[]> = {
     'finance.expense.read',
     'finance.expense.write',
     'finance.report.read',
+    'automation.workflow.read',
+    'automation.workflow.write',
+    'automation.run.read',
+    'automation.run.write',
+    'notifications.template.read',
+    'notifications.template.write',
+    'notifications.send',
+    'notifications.dispatch.read',
   ],
   executive: [
     'identity.user.read',
@@ -181,6 +197,9 @@ export const ROLE_PERMISSION_MAP: Record<RoleCode, PermissionCode[]> = {
     'inventory.stock.read',
     'finance.ledger.read',
     'finance.report.read',
+    'automation.workflow.read',
+    'automation.run.read',
+    'notifications.dispatch.read',
   ],
   store_manager: [
     'identity.user.read',
@@ -246,6 +265,14 @@ export const ROLE_PERMISSION_MAP: Record<RoleCode, PermissionCode[]> = {
     'dashboard.read',
     'analytics.read',
     'analytics.export',
+    'automation.workflow.read',
+    'automation.workflow.write',
+    'automation.run.read',
+    'automation.run.write',
+    'notifications.template.read',
+    'notifications.template.write',
+    'notifications.send',
+    'notifications.dispatch.read',
   ],
   finance: [
     'tenant.read',
@@ -259,6 +286,8 @@ export const ROLE_PERMISSION_MAP: Record<RoleCode, PermissionCode[]> = {
     'finance.expense.read',
     'finance.expense.write',
     'finance.report.read',
+    'automation.workflow.read',
+    'notifications.dispatch.read',
   ],
   hr_manager: [
     'identity.user.read',
@@ -293,6 +322,8 @@ export const ROLE_PERMISSION_MAP: Record<RoleCode, PermissionCode[]> = {
     'inventory.stock.read',
     'finance.ledger.read',
     'finance.report.read',
+    'automation.workflow.read',
+    'notifications.dispatch.read',
   ],
 };
 

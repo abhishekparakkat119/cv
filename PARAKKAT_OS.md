@@ -4,7 +4,7 @@
 
 ## Current Status
 
-**Phase 6 complete** (Inventory + Finance). Awaiting approval before Phase 7 (Notifications + Automation).
+**Phase 7 complete** (Notifications + Automation). Awaiting approval before Phase 8 (Marketing Integrations).
 
 Start here: **[docs/README.md](./docs/README.md)**
 
@@ -25,4 +25,4 @@ Reply on the PR or agent thread:
 - `REVISE: <notes>` — request design changes
 - `APPROVE WITH CHANGES: <notes>` — accept with modifications
 
-Reply `APPROVE PHASE 6` to continue to Notifications + Automation, or `REVISE: …` for changes.
+Reply `APPROVE PHASE 7` to continue to Marketing Integrations, or `REVISE: …` for changes.
