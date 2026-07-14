@@ -104,3 +104,25 @@ DROP POLICY IF EXISTS store_visits_tenant_isolation ON store_visits;
 CREATE POLICY store_visits_tenant_isolation ON store_visits
   USING (app_is_super_admin() OR tenant_id = app_current_tenant_id())
   WITH CHECK (app_is_super_admin() OR tenant_id = app_current_tenant_id());
+
+-- Analytics (Phase 3)
+ALTER TABLE kpi_snapshots ENABLE ROW LEVEL SECURITY;
+ALTER TABLE kpi_snapshots NO FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS kpi_snapshots_tenant_isolation ON kpi_snapshots;
+CREATE POLICY kpi_snapshots_tenant_isolation ON kpi_snapshots
+  USING (app_is_super_admin() OR tenant_id = app_current_tenant_id())
+  WITH CHECK (app_is_super_admin() OR tenant_id = app_current_tenant_id());
+
+ALTER TABLE ai_recommendations ENABLE ROW LEVEL SECURITY;
+ALTER TABLE ai_recommendations NO FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS ai_recommendations_tenant_isolation ON ai_recommendations;
+CREATE POLICY ai_recommendations_tenant_isolation ON ai_recommendations
+  USING (app_is_super_admin() OR tenant_id = app_current_tenant_id())
+  WITH CHECK (app_is_super_admin() OR tenant_id = app_current_tenant_id());
+
+ALTER TABLE export_jobs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE export_jobs NO FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS export_jobs_tenant_isolation ON export_jobs;
+CREATE POLICY export_jobs_tenant_isolation ON export_jobs
+  USING (app_is_super_admin() OR tenant_id = app_current_tenant_id())
+  WITH CHECK (app_is_super_admin() OR tenant_id = app_current_tenant_id());

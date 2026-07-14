@@ -17,8 +17,9 @@ Approval replies:
 |-------|------|--------|
 | 0 | Foundation (Monorepo Scaffold) | ✅ Complete |
 | 1 | Identity, Tenancy, Security | ✅ Complete |
-| 2 | CRM Core | ✅ Complete — awaiting approval |
-| 3+ | Dashboard / Retail / … | ⏳ Blocked on Phase 2 approval |
+| 2 | CRM Core | ✅ Complete |
+| 3 | Executive Dashboard + Analytics | ✅ Complete — awaiting approval |
+| 4+ | Offline Retail / … | ⏳ Blocked on Phase 3 approval |
 
 ---
 
@@ -77,12 +78,14 @@ Approval replies:
 **Modules:** Analytics (read), KPI rollups
 
 **Deliverables**
-- Executive dashboard (revenue, profit, offline/online, ROAS, MER, CAC, LTV, store/salesperson, footfall, conversion, inventory, retention, AI recs placeholder)
+- Executive dashboard (revenue, profit, offline/online, ROAS, MER, CAC, LTV, store/salesperson, footfall, conversion, inventory, retention, AI recs)
 - ECharts visualizations
 - Date/store filters, compare mode
-- `KpiSnapshot` materialization jobs
+- `KpiSnapshot` materialization + export PDF/Excel v1 payloads
 
-**Exit criteria:** Dashboard renders seeded demo data; export Excel/PDF stubbed or v1.
+**Exit criteria:** Dashboard renders seeded demo data; export downloadable.
+
+**Implemented in:** `cursor/parakkat-os-phase-3-c18a`
 
 ---
 

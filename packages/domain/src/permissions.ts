@@ -19,6 +19,8 @@ export const PERMISSIONS = [
   'crm.appointment.read',
   'crm.appointment.write',
   'dashboard.read',
+  'analytics.read',
+  'analytics.export',
 ] as const;
 
 export type PermissionCode = (typeof PERMISSIONS)[number];
@@ -53,6 +55,27 @@ export const LEAD_STAGES = [
 
 export type LeadStage = (typeof LEAD_STAGES)[number];
 
+export const KPI_METRICS = [
+  'revenue',
+  'revenue_offline',
+  'revenue_online',
+  'profit',
+  'roas',
+  'mer',
+  'cac',
+  'ltv',
+  'footfall',
+  'conversion_rate',
+  'avg_billing',
+  'inventory_skus',
+  'stockout_risk',
+  'retention_rate',
+  'repeat_purchase_rate',
+  'ad_spend',
+] as const;
+
+export type KpiMetric = (typeof KPI_METRICS)[number];
+
 /** Default permission grants per role. */
 export const ROLE_PERMISSION_MAP: Record<RoleCode, PermissionCode[]> = {
   super_admin: [...PERMISSIONS],
@@ -76,6 +99,8 @@ export const ROLE_PERMISSION_MAP: Record<RoleCode, PermissionCode[]> = {
     'crm.appointment.read',
     'crm.appointment.write',
     'dashboard.read',
+    'analytics.read',
+    'analytics.export',
   ],
   executive: [
     'identity.user.read',
@@ -87,6 +112,8 @@ export const ROLE_PERMISSION_MAP: Record<RoleCode, PermissionCode[]> = {
     'crm.task.read',
     'crm.appointment.read',
     'dashboard.read',
+    'analytics.read',
+    'analytics.export',
   ],
   store_manager: [
     'identity.user.read',
@@ -101,6 +128,7 @@ export const ROLE_PERMISSION_MAP: Record<RoleCode, PermissionCode[]> = {
     'crm.appointment.read',
     'crm.appointment.write',
     'dashboard.read',
+    'analytics.read',
   ],
   salesperson: [
     'tenant.read',
@@ -119,17 +147,22 @@ export const ROLE_PERMISSION_MAP: Record<RoleCode, PermissionCode[]> = {
     'tenant.read',
     'crm.customer.read',
     'dashboard.read',
+    'analytics.read',
   ],
   marketing_manager: [
     'tenant.read',
     'crm.customer.read',
     'crm.lead.read',
     'dashboard.read',
+    'analytics.read',
+    'analytics.export',
   ],
   finance: [
     'tenant.read',
     'audit.read',
     'dashboard.read',
+    'analytics.read',
+    'analytics.export',
   ],
   hr_manager: [
     'identity.user.read',
@@ -154,6 +187,7 @@ export const ROLE_PERMISSION_MAP: Record<RoleCode, PermissionCode[]> = {
     'crm.customer.read',
     'crm.lead.read',
     'dashboard.read',
+    'analytics.read',
   ],
 };
 

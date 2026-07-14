@@ -61,6 +61,9 @@ model Tenant {
   communications         Communication[]
   wishlistItems          WishlistItem[]
   storeVisits            StoreVisit[]
+  kpiSnapshots           KpiSnapshot[]
+  aiRecommendations      AiRecommendation[]
+  exportJobs             ExportJob[]
 
   @@map("tenants")
 }
@@ -84,6 +87,7 @@ model Location {
   leads        Lead[]
   appointments Appointment[]
   storeVisits  StoreVisit[]
+  kpiSnapshots KpiSnapshot[]
 
   @@unique([tenantId, code])
   @@index([tenantId])
@@ -496,4 +500,70 @@ model StoreVisit {
   @@index([tenantId, locationId, visitedAt(sort: Desc)])
   @@index([tenantId, customerId])
   @@map("store_visits")
+}
+
+// ─── Analytics (Phase 3) ─────────────────────────────────────────────────────
+
+enum KpiGrain {
+  hour
+  day
+  week
+  month
+}
+
+model KpiSnapshot {
+  id          String   @id @default(uuid()) @db.Uuid
+  tenantId    String   @map("tenant_id") @db.Uuid
+  locationId  String?  @map("location_id") @db.Uuid
+  metric      String
+  grain       KpiGrain @default(day)
+  periodStart DateTime @map("period_start")
+  valueNum    Decimal? @map("value_num") @db.Decimal(20, 6)
+  valueInt    BigInt?  @map("value_int")
+  dimensions  Json?
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  tenant   Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  location Location? @relation(fields: [locationId], references: [id], onDelete: SetNull)
+
+  @@unique([tenantId, locationId, metric, grain, periodStart])
+  @@index([tenantId, metric, grain, periodStart])
+  @@map("kpi_snapshots")
+}
+
+model AiRecommendation {
+  id          String    @id @default(uuid()) @db.Uuid
+  tenantId    String    @map("tenant_id") @db.Uuid
+  title       String
+  rationale   String?
+  impact      String    @default("medium") // low | medium | high
+  category    String?   // marketing | inventory | sales | ops
+  status      String    @default("active") // active | dismissed | completed
+  metadata    Json?
+  createdAt   DateTime  @default(now()) @map("created_at")
+  dismissedAt DateTime? @map("dismissed_at")
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, status, createdAt(sort: Desc)])
+  @@map("ai_recommendations")
+}
+
+model ExportJob {
+  id          String    @id @default(uuid()) @db.Uuid
+  tenantId    String    @map("tenant_id") @db.Uuid
+  requestedBy String?   @map("requested_by") @db.Uuid
+  format      String    // pdf | xlsx
+  status      String    @default("queued") // queued | processing | ready | failed
+  payload     Json?
+  resultUrl   String?   @map("result_url")
+  error       String?
+  createdAt   DateTime  @default(now()) @map("created_at")
+  completedAt DateTime? @map("completed_at")
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, createdAt(sort: Desc)])
+  @@map("export_jobs")
 }

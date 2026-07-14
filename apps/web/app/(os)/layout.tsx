@@ -49,7 +49,7 @@ export default async function OsLayout({ children }: { children: React.ReactNode
       <aside className="w-64 border-r border-white/10 bg-ink-900/60 backdrop-blur-md p-5 flex flex-col gap-8">
         <div>
           <p className="font-display text-2xl text-brass-300">Parakkat OS</p>
-          <p className="text-xs text-mist-200/70 mt-1">Phase 2 · CRM Core</p>
+          <p className="text-xs text-mist-200/70 mt-1">Phase 3 · Analytics</p>
         </div>
         <TenantSwitcher tenants={uniqueTenants} activeTenantId={active?.id ?? null} />
         <nav className="flex flex-col gap-1">

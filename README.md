@@ -2,7 +2,7 @@
 
 AI-Powered Business Operating System for the Parakkat Group.
 
-**Current implementation status:** Phase 2 — CRM Core (Phases 0–1 included).
+**Current implementation status:** Phase 3 — Executive Dashboard + Analytics (Phases 0–2 included).
 
 Architecture docs: [`docs/README.md`](./docs/README.md)
 
@@ -49,16 +49,15 @@ pnpm dev
 | `admin@parakkat.os` | `ChangeMe!123` | super_admin (Jewels + Resorts) |
 | `jewels.admin@parakkat.os` | `ChangeMe!123` | tenant_admin (Jewels) |
 
-## Phase 2 capabilities
+## Phase 3 capabilities
 
-- Customer profiles (LTV, loyalty, consents, wishlist, store visits)
-- Lead pipeline board with stage moves
-- Tasks + reminders
-- Appointments
-- Communications timeline / notes
-- Customer search (Meilisearch when available, else Postgres)
-- CRM nav in OS shell
+- Executive dashboard KPIs (revenue, profit, offline/online, ROAS, MER, CAC, LTV, footfall, conversion, inventory, retention)
+- ECharts revenue trend + ranking charts
+- Date / store filters and store·product·campaign compare
+- AI recommendation cards
+- Export Excel (CSV v1) / PDF (JSON v1)
+- Daily KPI rollup worker heartbeat
 
 ## Approval gate
 
-Reply `APPROVE PHASE 2` to continue to Phase 3 (Executive Dashboard), or `REVISE: …` for changes.
+Reply `APPROVE PHASE 3` to continue to Phase 4 (Offline Retail), or `REVISE: …` for changes.

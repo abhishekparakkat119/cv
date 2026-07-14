@@ -170,6 +170,7 @@ async function seedTenantsAndUsers() {
   await ensureRoleBinding(jewelsAdmin.id, jewels.id, tenantAdminRole.id);
 
   await seedCrmDemo(jewels.id, admin.id, jewelsAdmin.id);
+  await seedAnalyticsDemo(jewels.id, admin.id, jewelsAdmin.id);
 
   console.log('Seeded tenants:', jewels.slug, resorts.slug);
   console.log(
@@ -367,6 +368,254 @@ async function seedCrmDemo(tenantId: string, adminId: string, salespersonId: str
   }
 
   console.log('Seeded CRM demo customers/leads for', tenantId);
+}
+
+async function seedAnalyticsDemo(
+  tenantId: string,
+  adminId: string,
+  salespersonId: string,
+) {
+  const stores = await prisma.location.findMany({
+    where: { tenantId, type: 'store', deletedAt: null },
+    orderBy: { code: 'asc' },
+  });
+  if (!stores.length) return;
+
+  const today = new Date();
+  const start = new Date(
+    Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()),
+  );
+
+  // Clear existing demo snapshots for deterministic reseed
+  await prisma.kpiSnapshot.deleteMany({
+    where: {
+      tenantId,
+      metric: {
+        in: [
+          'revenue',
+          'revenue_offline',
+          'revenue_online',
+          'profit',
+          'roas',
+          'mer',
+          'cac',
+          'ltv',
+          'footfall',
+          'conversion_rate',
+          'avg_billing',
+          'inventory_skus',
+          'stockout_risk',
+          'retention_rate',
+          'repeat_purchase_rate',
+          'ad_spend',
+          'salesperson_revenue',
+          'product_revenue',
+          'campaign_revenue',
+        ],
+      },
+    },
+  });
+
+  for (let i = 13; i >= 0; i--) {
+    const day = new Date(start.getTime() - i * 24 * 60 * 60 * 1000);
+    const weekendBoost = day.getUTCDay() === 0 || day.getUTCDay() === 6 ? 1.18 : 1;
+    const wave = 1 + 0.08 * Math.sin(i / 2);
+
+    const offline = BigInt(Math.round(18_500_000_00 * weekendBoost * wave)); // ~₹1.85 Cr/day in paise-ish scaled for demo
+    // Use more realistic daily jewelry demo figures (paise): ~₹45L offline / ₹8L online
+    const offlinePaise = BigInt(Math.round(45_00_000_00 * weekendBoost * wave));
+    const onlinePaise = BigInt(Math.round(8_00_000_00 * weekendBoost * wave));
+    const totalPaise = offlinePaise + onlinePaise;
+    const profitPaise = BigInt(Math.round(Number(totalPaise) * 0.18));
+    const adSpendPaise = BigInt(Math.round(2_40_000_00 * wave));
+    const footfall = Math.round(420 * weekendBoost * wave);
+    const conversion = Number((0.24 + 0.03 * Math.sin(i)).toFixed(4));
+    const roas = Number((Number(onlinePaise) / Number(adSpendPaise)).toFixed(2));
+    const mer = Number((Number(totalPaise) / Number(adSpendPaise)).toFixed(2));
+
+    void offline; // superseded by offlinePaise
+
+    await upsertKpi(tenantId, null, 'revenue', day, totalPaise);
+    await upsertKpi(tenantId, null, 'revenue_offline', day, offlinePaise);
+    await upsertKpi(tenantId, null, 'revenue_online', day, onlinePaise);
+    await upsertKpi(tenantId, null, 'profit', day, profitPaise);
+    await upsertKpi(tenantId, null, 'ad_spend', day, adSpendPaise);
+    await upsertKpiNum(tenantId, null, 'roas', day, roas);
+    await upsertKpiNum(tenantId, null, 'mer', day, mer);
+    await upsertKpi(tenantId, null, 'cac', day, BigInt(45_000_00));
+    await upsertKpi(tenantId, null, 'ltv', day, BigInt(1_25_000_00));
+    await upsertKpi(tenantId, null, 'footfall', day, BigInt(footfall));
+    await upsertKpiNum(tenantId, null, 'conversion_rate', day, conversion);
+    await upsertKpi(
+      tenantId,
+      null,
+      'avg_billing',
+      day,
+      BigInt(Math.round(Number(offlinePaise) / Math.max(footfall * conversion, 1))),
+    );
+    await upsertKpi(tenantId, null, 'inventory_skus', day, BigInt(12450));
+    await upsertKpi(tenantId, null, 'stockout_risk', day, BigInt(86));
+    await upsertKpiNum(tenantId, null, 'retention_rate', day, 0.42);
+    await upsertKpiNum(tenantId, null, 'repeat_purchase_rate', day, 0.31);
+
+    // Per-store split
+    let remaining = offlinePaise;
+    for (let s = 0; s < stores.length; s++) {
+      const store = stores[s]!;
+      const share =
+        s === stores.length - 1
+          ? remaining
+          : BigInt(Math.round(Number(offlinePaise) * (s === 0 ? 0.58 : 0.42)));
+      remaining -= share;
+      await upsertKpi(tenantId, store.id, 'revenue', day, share);
+      await upsertKpi(
+        tenantId,
+        store.id,
+        'footfall',
+        day,
+        BigInt(Math.round(footfall * (s === 0 ? 0.55 : 0.45))),
+      );
+    }
+
+    await prisma.kpiSnapshot.create({
+      data: {
+        tenantId,
+        metric: 'salesperson_revenue',
+        grain: 'day',
+        periodStart: day,
+        valueInt: BigInt(Math.round(Number(offlinePaise) * 0.35)),
+        dimensions: { userId: salespersonId, name: 'Jewels Tenant Admin' },
+      },
+    });
+    await prisma.kpiSnapshot.create({
+      data: {
+        tenantId,
+        metric: 'salesperson_revenue',
+        grain: 'day',
+        periodStart: day,
+        valueInt: BigInt(Math.round(Number(offlinePaise) * 0.25)),
+        dimensions: { userId: adminId, name: 'Parakkat Super Admin' },
+      },
+    });
+
+    await prisma.kpiSnapshot.create({
+      data: {
+        tenantId,
+        metric: 'product_revenue',
+        grain: 'day',
+        periodStart: day,
+        valueInt: BigInt(Math.round(Number(totalPaise) * 0.22)),
+        dimensions: { id: 'sku-bridal-necklace', name: 'Bridal Necklace' },
+      },
+    });
+    await prisma.kpiSnapshot.create({
+      data: {
+        tenantId,
+        metric: 'product_revenue',
+        grain: 'day',
+        periodStart: day,
+        valueInt: BigInt(Math.round(Number(totalPaise) * 0.18)),
+        dimensions: { id: 'sku-engagement-ring', name: 'Engagement Ring' },
+      },
+    });
+    await prisma.kpiSnapshot.create({
+      data: {
+        tenantId,
+        metric: 'campaign_revenue',
+        grain: 'day',
+        periodStart: day,
+        valueInt: onlinePaise,
+        dimensions: { id: 'meta-bridal-lookalike', name: 'Meta Bridal Lookalike' },
+      },
+    });
+  }
+
+  await prisma.aiRecommendation.deleteMany({ where: { tenantId } });
+  await prisma.aiRecommendation.createMany({
+    data: [
+      {
+        tenantId,
+        title: 'Increase Meta budget on bridal lookalike',
+        rationale: 'ROAS above 3.2 for 7 days with headroom on frequency.',
+        impact: 'high',
+        category: 'marketing',
+      },
+      {
+        tenantId,
+        title: 'Replenish rose-gold bridal necklace',
+        rationale: 'Stockout risk elevated; wishlist demand rising in Thrissur.',
+        impact: 'high',
+        category: 'inventory',
+      },
+      {
+        tenantId,
+        title: 'Push appointment reminders for qualified bridal leads',
+        rationale: 'Conversion lifts when follow-up happens within 24h.',
+        impact: 'medium',
+        category: 'sales',
+      },
+    ],
+  });
+
+  console.log('Seeded analytics KPI snapshots + AI recommendations for', tenantId);
+}
+
+async function upsertKpi(
+  tenantId: string,
+  locationId: string | null,
+  metric: string,
+  periodStart: Date,
+  valueInt: bigint,
+) {
+  const existing = await prisma.kpiSnapshot.findFirst({
+    where: { tenantId, locationId, metric, grain: 'day', periodStart },
+  });
+  if (existing) {
+    await prisma.kpiSnapshot.update({
+      where: { id: existing.id },
+      data: { valueInt, valueNum: null },
+    });
+    return;
+  }
+  await prisma.kpiSnapshot.create({
+    data: {
+      tenantId,
+      locationId,
+      metric,
+      grain: 'day',
+      periodStart,
+      valueInt,
+    },
+  });
+}
+
+async function upsertKpiNum(
+  tenantId: string,
+  locationId: string | null,
+  metric: string,
+  periodStart: Date,
+  valueNum: number,
+) {
+  const existing = await prisma.kpiSnapshot.findFirst({
+    where: { tenantId, locationId, metric, grain: 'day', periodStart },
+  });
+  if (existing) {
+    await prisma.kpiSnapshot.update({
+      where: { id: existing.id },
+      data: { valueNum, valueInt: null },
+    });
+    return;
+  }
+  await prisma.kpiSnapshot.create({
+    data: {
+      tenantId,
+      locationId,
+      metric,
+      grain: 'day',
+      periodStart,
+      valueNum,
+    },
+  });
 }
 
 async function main() {

@@ -6,6 +6,7 @@ import { IdentityModule } from './modules/identity/identity.module';
 import { TenantModule } from './modules/tenant/tenant.module';
 import { AuditModule } from './modules/audit/audit.module';
 import { CrmModule } from './modules/crm/crm.module';
+import { AnalyticsModule } from './modules/analytics/analytics.module';
 
 @Module({
   imports: [
@@ -16,6 +17,7 @@ import { CrmModule } from './modules/crm/crm.module';
     TenantModule,
     AuditModule,
     CrmModule,
+    AnalyticsModule,
   ],
 })
 export class AppModule {}
