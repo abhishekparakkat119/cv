@@ -8,6 +8,7 @@ import { AuditModule } from './modules/audit/audit.module';
 import { CrmModule } from './modules/crm/crm.module';
 import { AnalyticsModule } from './modules/analytics/analytics.module';
 import { RetailModule } from './modules/retail/retail.module';
+import { EcommerceModule } from './modules/ecommerce/ecommerce.module';
 
 @Module({
   imports: [
@@ -20,6 +21,7 @@ import { RetailModule } from './modules/retail/retail.module';
     CrmModule,
     AnalyticsModule,
     RetailModule,
+    EcommerceModule,
   ],
 })
 export class AppModule {}

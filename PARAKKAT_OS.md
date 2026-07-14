@@ -4,7 +4,7 @@
 
 ## Current Status
 
-**Phase 4 complete** (Offline Retail — Jewels). Awaiting approval before Phase 5 (Shopify Ecommerce).
+**Phase 5 complete** (Shopify Ecommerce). Awaiting approval before Phase 6 (Inventory + Finance).
 
 Start here: **[docs/README.md](./docs/README.md)**
 
@@ -25,4 +25,4 @@ Reply on the PR or agent thread:
 - `REVISE: <notes>` — request design changes
 - `APPROVE WITH CHANGES: <notes>` — accept with modifications
 
-Reply `APPROVE PHASE 4` to continue to Shopify Ecommerce, or `REVISE: …` for changes.
+Reply `APPROVE PHASE 5` to continue to Inventory + Finance, or `REVISE: …` for changes.

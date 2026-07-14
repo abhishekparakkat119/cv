@@ -29,6 +29,15 @@ export const PERMISSIONS = [
   'retail.target.read',
   'retail.target.write',
   'retail.performance.read',
+  'ecommerce.connect.write',
+  'ecommerce.product.read',
+  'ecommerce.product.write',
+  'ecommerce.order.read',
+  'ecommerce.cart.read',
+  'ecommerce.coupon.read',
+  'ecommerce.coupon.write',
+  'ecommerce.sync.write',
+  'ecommerce.analytics.read',
 ] as const;
 
 export type PermissionCode = (typeof PERMISSIONS)[number];
@@ -117,6 +126,15 @@ export const ROLE_PERMISSION_MAP: Record<RoleCode, PermissionCode[]> = {
     'dashboard.read',
     'analytics.read',
     'analytics.export',
+    'ecommerce.connect.write',
+    'ecommerce.product.read',
+    'ecommerce.product.write',
+    'ecommerce.order.read',
+    'ecommerce.cart.read',
+    'ecommerce.coupon.read',
+    'ecommerce.coupon.write',
+    'ecommerce.sync.write',
+    'ecommerce.analytics.read',
   ],
   executive: [
     'identity.user.read',
@@ -134,6 +152,10 @@ export const ROLE_PERMISSION_MAP: Record<RoleCode, PermissionCode[]> = {
     'dashboard.read',
     'analytics.read',
     'analytics.export',
+    'ecommerce.product.read',
+    'ecommerce.order.read',
+    'ecommerce.cart.read',
+    'ecommerce.analytics.read',
   ],
   store_manager: [
     'identity.user.read',
@@ -179,8 +201,18 @@ export const ROLE_PERMISSION_MAP: Record<RoleCode, PermissionCode[]> = {
   ecommerce_manager: [
     'tenant.read',
     'crm.customer.read',
+    'crm.customer.write',
     'dashboard.read',
     'analytics.read',
+    'ecommerce.connect.write',
+    'ecommerce.product.read',
+    'ecommerce.product.write',
+    'ecommerce.order.read',
+    'ecommerce.cart.read',
+    'ecommerce.coupon.read',
+    'ecommerce.coupon.write',
+    'ecommerce.sync.write',
+    'ecommerce.analytics.read',
   ],
   marketing_manager: [
     'tenant.read',
@@ -225,6 +257,8 @@ export const ROLE_PERMISSION_MAP: Record<RoleCode, PermissionCode[]> = {
     'retail.performance.read',
     'dashboard.read',
     'analytics.read',
+    'ecommerce.product.read',
+    'ecommerce.order.read',
   ],
 };
 

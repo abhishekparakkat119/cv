@@ -183,3 +183,67 @@ DROP POLICY IF EXISTS stock_movements_tenant_isolation ON stock_movements;
 CREATE POLICY stock_movements_tenant_isolation ON stock_movements
   USING (app_is_super_admin() OR tenant_id = app_current_tenant_id())
   WITH CHECK (app_is_super_admin() OR tenant_id = app_current_tenant_id());
+
+-- Ecommerce (Phase 5)
+ALTER TABLE products ENABLE ROW LEVEL SECURITY;
+ALTER TABLE products NO FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS products_tenant_isolation ON products;
+CREATE POLICY products_tenant_isolation ON products
+  USING (app_is_super_admin() OR tenant_id = app_current_tenant_id())
+  WITH CHECK (app_is_super_admin() OR tenant_id = app_current_tenant_id());
+
+ALTER TABLE product_variants ENABLE ROW LEVEL SECURITY;
+ALTER TABLE product_variants NO FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS product_variants_tenant_isolation ON product_variants;
+CREATE POLICY product_variants_tenant_isolation ON product_variants
+  USING (app_is_super_admin() OR tenant_id = app_current_tenant_id())
+  WITH CHECK (app_is_super_admin() OR tenant_id = app_current_tenant_id());
+
+ALTER TABLE collections ENABLE ROW LEVEL SECURITY;
+ALTER TABLE collections NO FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS collections_tenant_isolation ON collections;
+CREATE POLICY collections_tenant_isolation ON collections
+  USING (app_is_super_admin() OR tenant_id = app_current_tenant_id())
+  WITH CHECK (app_is_super_admin() OR tenant_id = app_current_tenant_id());
+
+ALTER TABLE collection_products ENABLE ROW LEVEL SECURITY;
+ALTER TABLE collection_products NO FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS collection_products_tenant_isolation ON collection_products;
+CREATE POLICY collection_products_tenant_isolation ON collection_products
+  USING (app_is_super_admin() OR tenant_id = app_current_tenant_id())
+  WITH CHECK (app_is_super_admin() OR tenant_id = app_current_tenant_id());
+
+ALTER TABLE ecommerce_orders ENABLE ROW LEVEL SECURITY;
+ALTER TABLE ecommerce_orders NO FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS ecommerce_orders_tenant_isolation ON ecommerce_orders;
+CREATE POLICY ecommerce_orders_tenant_isolation ON ecommerce_orders
+  USING (app_is_super_admin() OR tenant_id = app_current_tenant_id())
+  WITH CHECK (app_is_super_admin() OR tenant_id = app_current_tenant_id());
+
+ALTER TABLE ecommerce_order_lines ENABLE ROW LEVEL SECURITY;
+ALTER TABLE ecommerce_order_lines NO FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS ecommerce_order_lines_tenant_isolation ON ecommerce_order_lines;
+CREATE POLICY ecommerce_order_lines_tenant_isolation ON ecommerce_order_lines
+  USING (app_is_super_admin() OR tenant_id = app_current_tenant_id())
+  WITH CHECK (app_is_super_admin() OR tenant_id = app_current_tenant_id());
+
+ALTER TABLE abandoned_carts ENABLE ROW LEVEL SECURITY;
+ALTER TABLE abandoned_carts NO FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS abandoned_carts_tenant_isolation ON abandoned_carts;
+CREATE POLICY abandoned_carts_tenant_isolation ON abandoned_carts
+  USING (app_is_super_admin() OR tenant_id = app_current_tenant_id())
+  WITH CHECK (app_is_super_admin() OR tenant_id = app_current_tenant_id());
+
+ALTER TABLE coupons ENABLE ROW LEVEL SECURITY;
+ALTER TABLE coupons NO FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS coupons_tenant_isolation ON coupons;
+CREATE POLICY coupons_tenant_isolation ON coupons
+  USING (app_is_super_admin() OR tenant_id = app_current_tenant_id())
+  WITH CHECK (app_is_super_admin() OR tenant_id = app_current_tenant_id());
+
+ALTER TABLE shopify_webhook_events ENABLE ROW LEVEL SECURITY;
+ALTER TABLE shopify_webhook_events NO FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS shopify_webhook_events_tenant_isolation ON shopify_webhook_events;
+CREATE POLICY shopify_webhook_events_tenant_isolation ON shopify_webhook_events
+  USING (app_is_super_admin() OR tenant_id = app_current_tenant_id())
+  WITH CHECK (app_is_super_admin() OR tenant_id = app_current_tenant_id());

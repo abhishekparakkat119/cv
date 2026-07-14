@@ -172,6 +172,7 @@ async function seedTenantsAndUsers() {
   await seedCrmDemo(jewels.id, admin.id, jewelsAdmin.id);
   await seedAnalyticsDemo(jewels.id, admin.id, jewelsAdmin.id);
   await seedRetailDemo(jewels.id, admin.id, jewelsAdmin.id);
+  await seedEcommerceDemo(jewels.id, admin.id);
 
   console.log('Seeded tenants:', jewels.slug, resorts.slug);
   console.log(
@@ -722,6 +723,104 @@ async function seedRetailDemo(tenantId: string, adminId: string, salespersonId: 
   }
 
   console.log('Seeded offline retail demo for', tenantId);
+}
+
+async function seedEcommerceDemo(tenantId: string, actorUserId: string) {
+  const existing = await prisma.product.findFirst({
+    where: { tenantId, externalId: 'sh_prod_bridal_ng' },
+  });
+  if (existing) {
+    console.log('Ecommerce demo already present for', tenantId);
+    return;
+  }
+
+  // Credential is created via API connect in smoke tests; seed catalog rows directly.
+  const bridal = await prisma.product.create({
+    data: {
+      tenantId,
+      externalId: 'sh_prod_bridal_ng',
+      title: 'Rose-gold bridal necklace',
+      handle: 'rose-gold-bridal-necklace',
+      status: 'active',
+      vendor: 'Parakkat Jewels',
+      productType: 'Necklace',
+      tags: ['bridal', 'online'],
+      variants: {
+        create: [{
+          tenantId,
+          externalId: 'sh_var_bridal_ng',
+          sku: 'BRIDAL-NG-01',
+          title: 'Default',
+          price: BigInt(18500000),
+          compareAtPrice: BigInt(19900000),
+          inventoryQty: 8,
+        }],
+      },
+    },
+  });
+
+  await prisma.product.create({
+    data: {
+      tenantId,
+      externalId: 'sh_prod_diamond_stud',
+      title: 'Diamond stud earrings',
+      handle: 'diamond-stud-earrings',
+      status: 'active',
+      vendor: 'Parakkat Jewels',
+      productType: 'Earrings',
+      tags: ['everyday', 'online'],
+      variants: {
+        create: [{
+          tenantId,
+          externalId: 'sh_var_diamond_stud',
+          sku: 'DSTUD-01',
+          title: '0.5ct pair',
+          price: BigInt(4200000),
+          inventoryQty: 24,
+        }],
+      },
+    },
+  });
+
+  const bridalCol = await prisma.collection.create({
+    data: {
+      tenantId,
+      externalId: 'sh_col_bridal',
+      title: 'Bridal Edit',
+      handle: 'bridal-edit',
+    },
+  });
+  await prisma.collectionProduct.create({
+    data: { tenantId, collectionId: bridalCol.id, productId: bridal.id, position: 0 },
+  });
+
+  await prisma.coupon.create({
+    data: {
+      tenantId,
+      externalId: 'sh_coupon_welcome10',
+      code: 'WELCOME10',
+      title: 'Welcome 10% off',
+      discountType: 'percentage',
+      value: BigInt(10),
+    },
+  });
+
+  const ananya = await prisma.customer.findFirst({
+    where: { tenantId, mobile: '+919876543210' },
+  });
+  if (ananya) {
+    await prisma.wishlistItem.create({
+      data: {
+        tenantId,
+        customerId: ananya.id,
+        productId: bridal.id,
+        title: bridal.title,
+        notes: 'Wishlisted from Shopify PDP',
+      },
+    });
+  }
+
+  console.log('Seeded ecommerce demo catalog for', tenantId, 'actor', actorUserId);
 }
 
 async function main() {

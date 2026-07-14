@@ -71,6 +71,13 @@ model Tenant {
   warehouses             Warehouse[]
   stockItems             StockItem[]
   stockMovements         StockMovement[]
+  products               Product[]
+  productVariants        ProductVariant[]
+  collections            Collection[]
+  ecommerceOrders        EcommerceOrder[]
+  abandonedCarts         AbandonedCart[]
+  coupons                Coupon[]
+  shopifyWebhookEvents   ShopifyWebhookEvent[]
 
   @@map("tenants")
 }
@@ -371,6 +378,8 @@ model Customer {
   storeVisits    StoreVisit[]
   walkIns        WalkIn[]
   retailInvoices RetailInvoice[]
+  ecommerceOrders EcommerceOrder[]
+  abandonedCarts AbandonedCart[]
 
   @@unique([tenantId, mobile])
   @@unique([tenantId, email])
@@ -492,6 +501,7 @@ model WishlistItem {
 
   tenant   Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  product  Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
 
   @@index([tenantId, customerId])
   @@map("wishlist_items")
@@ -761,4 +771,201 @@ model StockMovement {
   @@index([tenantId, occurredAt(sort: Desc)])
   @@index([referenceType, referenceId])
   @@map("stock_movements")
+}
+
+// Ecommerce / Shopify (Phase 5)
+model Product {
+  id          String   @id @default(uuid()) @db.Uuid
+  tenantId    String   @map("tenant_id") @db.Uuid
+  externalId  String?  @map("external_id")
+  title       String
+  handle      String?
+  status      String   @default("active")
+  vendor      String?
+  productType String?  @map("product_type")
+  tags        String[] @default([])
+  images      Json?
+  metadata    Json?
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  tenant        Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  variants      ProductVariant[]
+  collections   CollectionProduct[]
+  wishlistItems WishlistItem[]
+  orderLines    EcommerceOrderLine[]
+
+  @@unique([tenantId, externalId])
+  @@index([tenantId, status])
+  @@index([tenantId, title])
+  @@map("products")
+}
+
+model ProductVariant {
+  id             String  @id @default(uuid()) @db.Uuid
+  tenantId       String  @map("tenant_id") @db.Uuid
+  productId      String  @map("product_id") @db.Uuid
+  externalId     String? @map("external_id")
+  sku            String?
+  barcode        String?
+  title          String?
+  price          BigInt
+  compareAtPrice BigInt? @map("compare_at_price")
+  cost           BigInt?
+  weightGrams    Int?    @map("weight_grams")
+  inventoryQty   Int     @default(0) @map("inventory_qty")
+
+  tenant  Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, externalId])
+  @@index([tenantId, sku])
+  @@index([productId])
+  @@map("product_variants")
+}
+
+model Collection {
+  id         String   @id @default(uuid()) @db.Uuid
+  tenantId   String   @map("tenant_id") @db.Uuid
+  externalId String?  @map("external_id")
+  title      String
+  handle     String?
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  tenant   Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  products CollectionProduct[]
+
+  @@unique([tenantId, externalId])
+  @@index([tenantId, handle])
+  @@map("collections")
+}
+
+model CollectionProduct {
+  id           String @id @default(uuid()) @db.Uuid
+  tenantId     String @map("tenant_id") @db.Uuid
+  collectionId String @map("collection_id") @db.Uuid
+  productId    String @map("product_id") @db.Uuid
+  position     Int    @default(0)
+
+  collection Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  product    Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([collectionId, productId])
+  @@index([tenantId])
+  @@map("collection_products")
+}
+
+model EcommerceOrder {
+  id                String    @id @default(uuid()) @db.Uuid
+  tenantId          String    @map("tenant_id") @db.Uuid
+  externalId        String?   @map("external_id")
+  orderNumber       String?   @map("order_number")
+  customerId        String?   @map("customer_id") @db.Uuid
+  email             String?
+  mobile            String?
+  financialStatus   String?   @map("financial_status")
+  fulfillmentStatus String?   @map("fulfillment_status")
+  currency          String    @default("INR")
+  subtotal          BigInt
+  discountTotal     BigInt    @default(0) @map("discount_total")
+  taxTotal          BigInt    @default(0) @map("tax_total")
+  shippingTotal     BigInt    @default(0) @map("shipping_total")
+  grandTotal        BigInt    @map("grand_total")
+  placedAt          DateTime? @map("placed_at")
+  raw               Json?
+  createdAt         DateTime  @default(now()) @map("created_at")
+  updatedAt         DateTime  @updatedAt @map("updated_at")
+
+  tenant   Tenant               @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  customer Customer?            @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  lines    EcommerceOrderLine[]
+
+  @@unique([tenantId, externalId])
+  @@index([tenantId, placedAt(sort: Desc)])
+  @@index([tenantId, customerId])
+  @@map("ecommerce_orders")
+}
+
+model EcommerceOrderLine {
+  id        String  @id @default(uuid()) @db.Uuid
+  tenantId  String  @map("tenant_id") @db.Uuid
+  orderId   String  @map("order_id") @db.Uuid
+  productId String? @map("product_id") @db.Uuid
+  sku       String?
+  title     String
+  qty       Int
+  unitPrice BigInt  @map("unit_price")
+  lineTotal BigInt  @map("line_total")
+
+  order   EcommerceOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product?       @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@index([orderId])
+  @@index([tenantId, productId])
+  @@map("ecommerce_order_lines")
+}
+
+model AbandonedCart {
+  id          String    @id @default(uuid()) @db.Uuid
+  tenantId    String    @map("tenant_id") @db.Uuid
+  externalId  String?   @map("external_id")
+  customerId  String?   @map("customer_id") @db.Uuid
+  email       String?
+  mobile      String?
+  cartTotal   BigInt    @map("cart_total")
+  itemCount   Int       @default(0) @map("item_count")
+  recoveredAt DateTime? @map("recovered_at")
+  abandonedAt DateTime  @map("abandoned_at")
+  raw         Json?
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  tenant   Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  customer Customer? @relation(fields: [customerId], references: [id], onDelete: SetNull)
+
+  @@unique([tenantId, externalId])
+  @@index([tenantId, abandonedAt(sort: Desc)])
+  @@map("abandoned_carts")
+}
+
+model Coupon {
+  id              String    @id @default(uuid()) @db.Uuid
+  tenantId        String    @map("tenant_id") @db.Uuid
+  externalId      String?   @map("external_id")
+  code            String
+  title           String?
+  discountType    String    @map("discount_type") // percentage | fixed_amount
+  value           BigInt
+  status          String    @default("active")
+  startsAt        DateTime? @map("starts_at")
+  endsAt          DateTime? @map("ends_at")
+  usageCount      Int       @default(0) @map("usage_count")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, code])
+  @@unique([tenantId, externalId])
+  @@index([tenantId, status])
+  @@map("coupons")
+}
+
+model ShopifyWebhookEvent {
+  id          String    @id @default(uuid()) @db.Uuid
+  tenantId    String    @map("tenant_id") @db.Uuid
+  topic       String
+  shopDomain  String    @map("shop_domain")
+  externalId  String?   @map("external_id")
+  payload     Json
+  status      String    @default("processed")
+  processedAt DateTime? @map("processed_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, createdAt(sort: Desc)])
+  @@index([tenantId, topic, externalId])
+  @@map("shopify_webhook_events")
 }

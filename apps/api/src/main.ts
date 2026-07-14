@@ -7,7 +7,10 @@ import { setupSwagger } from './bootstrap/swagger';
 import { ProblemDetailsFilter } from './shared/filters/problem-details.filter';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule, { bufferLogs: true });
+  const app = await NestFactory.create(AppModule, {
+    bufferLogs: true,
+    rawBody: true,
+  });
   app.use(helmet());
   app.enableCors({
     origin: process.env.WEB_URL?.split(',') ?? ['http://localhost:3000'],

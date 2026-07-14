@@ -19,8 +19,9 @@ Approval replies:
 | 1 | Identity, Tenancy, Security | ✅ Complete |
 | 2 | CRM Core | ✅ Complete |
 | 3 | Executive Dashboard + Analytics | ✅ Complete |
-| 4 | Offline Retail (Jewels) | ✅ Complete — awaiting approval |
-| 5+ | Ecommerce / … | ⏳ Blocked on Phase 4 approval |
+| 4 | Offline Retail (Jewels) | ✅ Complete |
+| 5 | Ecommerce (Shopify) | ✅ Complete — awaiting approval |
+| 6+ | Inventory / … | ⏳ Blocked on Phase 5 approval |
 
 ---
 
@@ -117,6 +118,8 @@ Approval replies:
 - Wishlist + basic product analytics
 
 **Exit criteria:** Staging Shopify store syncs; order creates/updates CRM + KPIs.
+
+**Implemented in:** `cursor/parakkat-os-phase-5-c18a`
 
 ---
 
