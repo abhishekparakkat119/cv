@@ -4,7 +4,7 @@
 
 ## Current Status
 
-**Architecture design phase** — application code not started. Awaiting approval.
+**Phase 1 complete** (Identity, Tenancy, Security). Awaiting approval before Phase 2 (CRM).
 
 Start here: **[docs/README.md](./docs/README.md)**
 
@@ -25,4 +25,4 @@ Reply on the PR or agent thread:
 - `REVISE: <notes>` — request design changes
 - `APPROVE WITH CHANGES: <notes>` — accept with modifications
 
-**No application code will be written until design is approved.**
+Reply `APPROVE PHASE 1` to continue to CRM, or `REVISE: …` for changes.

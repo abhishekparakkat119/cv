@@ -11,6 +11,16 @@ Approval replies:
 
 ---
 
+## Status
+
+| Phase | Name | Status |
+|-------|------|--------|
+| 0 | Foundation (Monorepo Scaffold) | ✅ Complete |
+| 1 | Identity, Tenancy, Security | ✅ Complete — awaiting approval |
+| 2+ | CRM and beyond | ⏳ Blocked on Phase 1 approval |
+
+---
+
 ## Phase 0 — Foundation (Monorepo Scaffold)
 
 **Deliverables**
@@ -39,6 +49,8 @@ Approval replies:
 - Seed: Parakkat Jewels + Nature Resorts tenants
 
 **Exit criteria:** Multi-tenant login works; unauthorized cross-tenant access blocked; audit entries on mutations.
+
+**Implemented in:** `cursor/parakkat-os-phase-1-c18a`
 
 ---
 

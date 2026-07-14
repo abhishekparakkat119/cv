@@ -1,0 +1,15 @@
+apps/api/dist
+apps/api/uploads
+apps/web/.next
+coverage
+dist
+.DS_Store
+.env
+.env.local
+*.log
+.next
+node_modules
+packages/database/prisma/*.db
+packages/*/dist
+*.tsbuildinfo
+.turbo
