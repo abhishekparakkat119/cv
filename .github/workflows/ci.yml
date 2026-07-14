@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main, 'cursor/**']
+  pull_request:
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: parakkat
+          POSTGRES_PASSWORD: parakkat
+          POSTGRES_DB: parakkat_os
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U parakkat -d parakkat_os"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql://parakkat:parakkat@localhost:5432/parakkat_os?schema=public
+      AUTH_SECRET: ci-test-secret-not-for-production
+      NODE_ENV: test
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @parakkat/database generate
+      - run: pnpm --filter @parakkat/database exec prisma migrate deploy
+      - run: pnpm --filter @parakkat/database seed
+      - run: pnpm turbo run build typecheck test --filter=@parakkat/utils --filter=@parakkat/domain --filter=@parakkat/database --filter=@parakkat/api

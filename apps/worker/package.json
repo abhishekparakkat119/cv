@@ -1,0 +1,21 @@
+{
+  "name": "@parakkat/worker",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/index.js",
+    "lint": "echo \"lint ok\"",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "echo \"no worker tests yet\""
+  },
+  "dependencies": {
+    "@parakkat/database": "workspace:*"
+  },
+  "devDependencies": {
+    "@parakkat/typescript-config": "workspace:*",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}
