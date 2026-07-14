@@ -86,6 +86,11 @@ model Tenant {
   workflowRuns           WorkflowRun[]
   notificationTemplates  NotificationTemplate[]
   notificationDispatches NotificationDispatch[]
+  adAccounts             AdAccount[]
+  campaigns              Campaign[]
+  campaignDailyStats     CampaignDailyStat[]
+  conversionEvents       ConversionEvent[]
+  marketingBudgets       MarketingBudget[]
 
   @@map("tenants")
 }
@@ -388,6 +393,7 @@ model Customer {
   retailInvoices RetailInvoice[]
   ecommerceOrders EcommerceOrder[]
   abandonedCarts AbandonedCart[]
+  conversionEvents ConversionEvent[]
 
   @@unique([tenantId, mobile])
   @@unique([tenantId, email])
@@ -1173,4 +1179,112 @@ model NotificationDispatch {
   @@index([tenantId, createdAt(sort: Desc)])
   @@index([tenantId, channel, status])
   @@map("notification_dispatches")
+}
+
+// Marketing (Phase 8)
+model AdAccount {
+  id         String   @id @default(uuid()) @db.Uuid
+  tenantId   String   @map("tenant_id") @db.Uuid
+  platform   String   // meta | google
+  externalId String   @map("external_id")
+  name       String?
+  status     String   @default("active")
+  currency   String   @default("INR")
+  metadata   Json?
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  tenant    Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  campaigns Campaign[]
+
+  @@unique([tenantId, platform, externalId])
+  @@index([tenantId, platform])
+  @@map("ad_accounts")
+}
+
+model Campaign {
+  id          String   @id @default(uuid()) @db.Uuid
+  tenantId    String   @map("tenant_id") @db.Uuid
+  adAccountId String   @map("ad_account_id") @db.Uuid
+  externalId  String?  @map("external_id")
+  name        String
+  status      String   @default("active")
+  objective   String?
+  channel     String?  // search | social | shopping | display
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  tenant    Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  adAccount AdAccount           @relation(fields: [adAccountId], references: [id], onDelete: Cascade)
+  dailyStats CampaignDailyStat[]
+
+  @@unique([tenantId, externalId])
+  @@index([tenantId, status])
+  @@index([adAccountId])
+  @@map("campaigns")
+}
+
+model CampaignDailyStat {
+  id                String   @id @default(uuid()) @db.Uuid
+  tenantId          String   @map("tenant_id") @db.Uuid
+  campaignId        String   @map("campaign_id") @db.Uuid
+  date              DateTime @db.Date
+  spend             BigInt   @default(0)
+  impressions       BigInt   @default(0)
+  clicks            BigInt   @default(0)
+  conversions       BigInt   @default(0)
+  revenueAttributed BigInt   @default(0) @map("revenue_attributed")
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  tenant   Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@unique([campaignId, date])
+  @@index([tenantId, date])
+  @@map("campaign_daily_stats")
+}
+
+model ConversionEvent {
+  id         String   @id @default(uuid()) @db.Uuid
+  tenantId   String   @map("tenant_id") @db.Uuid
+  customerId String?  @map("customer_id") @db.Uuid
+  orderId    String?  @map("order_id") @db.Uuid
+  invoiceId  String?  @map("invoice_id") @db.Uuid
+  eventName  String   @map("event_name")
+  value      BigInt?
+  currency   String   @default("INR")
+  platform   String?  // meta_capi | google_oci | ga4 | internal
+  status     String   @default("queued") // queued | sent | failed
+  providerMessageId String? @map("provider_message_id")
+  error      String?
+  occurredAt DateTime @map("occurred_at")
+  payload    Json?
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  tenant   Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  customer Customer? @relation(fields: [customerId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, occurredAt(sort: Desc)])
+  @@index([tenantId, platform, status])
+  @@index([invoiceId])
+  @@index([orderId])
+  @@map("conversion_events")
+}
+
+model MarketingBudget {
+  id           String   @id @default(uuid()) @db.Uuid
+  tenantId     String   @map("tenant_id") @db.Uuid
+  platform     String?  // meta | google | all
+  periodType   String   @map("period_type") // monthly | daily
+  periodStart  DateTime @map("period_start") @db.Date
+  amount       BigInt
+  notes        String?
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, periodType, periodStart])
+  @@map("marketing_budgets")
 }

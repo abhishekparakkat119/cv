@@ -57,6 +57,13 @@ export const PERMISSIONS = [
   'notifications.template.write',
   'notifications.send',
   'notifications.dispatch.read',
+  'marketing.connect.write',
+  'marketing.campaign.read',
+  'marketing.campaign.write',
+  'marketing.attribution.read',
+  'marketing.budget.read',
+  'marketing.budget.write',
+  'marketing.conversion.write',
 ] as const;
 
 export type PermissionCode = (typeof PERMISSIONS)[number];
@@ -173,6 +180,13 @@ export const ROLE_PERMISSION_MAP: Record<RoleCode, PermissionCode[]> = {
     'notifications.template.write',
     'notifications.send',
     'notifications.dispatch.read',
+    'marketing.connect.write',
+    'marketing.campaign.read',
+    'marketing.campaign.write',
+    'marketing.attribution.read',
+    'marketing.budget.read',
+    'marketing.budget.write',
+    'marketing.conversion.write',
   ],
   executive: [
     'identity.user.read',
@@ -200,6 +214,9 @@ export const ROLE_PERMISSION_MAP: Record<RoleCode, PermissionCode[]> = {
     'automation.workflow.read',
     'automation.run.read',
     'notifications.dispatch.read',
+    'marketing.campaign.read',
+    'marketing.attribution.read',
+    'marketing.budget.read',
   ],
   store_manager: [
     'identity.user.read',
@@ -273,6 +290,13 @@ export const ROLE_PERMISSION_MAP: Record<RoleCode, PermissionCode[]> = {
     'notifications.template.write',
     'notifications.send',
     'notifications.dispatch.read',
+    'marketing.connect.write',
+    'marketing.campaign.read',
+    'marketing.campaign.write',
+    'marketing.attribution.read',
+    'marketing.budget.read',
+    'marketing.budget.write',
+    'marketing.conversion.write',
   ],
   finance: [
     'tenant.read',
@@ -324,6 +348,9 @@ export const ROLE_PERMISSION_MAP: Record<RoleCode, PermissionCode[]> = {
     'finance.report.read',
     'automation.workflow.read',
     'notifications.dispatch.read',
+    'marketing.campaign.read',
+    'marketing.attribution.read',
+    'marketing.budget.read',
   ],
 };
 

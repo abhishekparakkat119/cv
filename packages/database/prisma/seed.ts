@@ -6,6 +6,7 @@ import {
   ROLE_PERMISSION_MAP,
   type RoleCode,
 } from '@parakkat/domain';
+import { seedPhase8Marketing } from './seed-phase8';
 
 const prisma = new PrismaClient();
 
@@ -175,6 +176,7 @@ async function seedTenantsAndUsers() {
   await seedEcommerceDemo(jewels.id, admin.id);
   await seedInventoryFinanceDemo(jewels.id, admin.id);
   await seedNotificationsAutomationDemo(jewels.id, admin.id);
+  await seedPhase8Marketing(prisma, jewels.id);
 
   console.log('Seeded tenants:', jewels.slug, resorts.slug);
   console.log(

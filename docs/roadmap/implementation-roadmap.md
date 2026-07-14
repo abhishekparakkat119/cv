@@ -170,6 +170,8 @@ Approval replies:
 
 **Exit criteria:** Spend + conversions visible; offline invoice can emit OCI/CAPI events.
 
+**Implemented in:** `cursor/parakkat-os-phase-8-c18a`
+
 ---
 
 ## Phase 9 — AI Assistant

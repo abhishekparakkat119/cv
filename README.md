@@ -49,14 +49,15 @@ pnpm dev
 | `admin@parakkat.os` | `ChangeMe!123` | super_admin (Jewels + Resorts) |
 | `jewels.admin@parakkat.os` | `ChangeMe!123` | tenant_admin (Jewels) |
 
-## Phase 7 capabilities
+## Phase 8 capabilities
 
-- Notification providers (email, WhatsApp, SMS, push, Slack) via console adapters
-- Templates, send, and dispatch history
-- 15 built-in automation recipes; install / publish / test
-- Inline saga runner (BullMQ/Temporal-ready); purchase events trigger journeys
-- UI: `/automation/workflows`, `/notifications`
+- Meta Ads + CAPI and Google Ads + OCI (console adapters; demo tokens)
+- Campaign sync with 7-day spend / clicks / conversions
+- Attribution v1 (last-click + linear) and budget / ROAS dashboard
+- Looker Studio blend guidance from Postgres marketing tables
+- Retail invoices emit `meta_capi` + `google_oci` Purchase conversion events
+- UI: `/marketing/connect`, `/marketing/campaigns`, `/marketing/dashboard`, `/marketing/conversions`
 
 ## Approval gate
 
-Reply `APPROVE PHASE 7` to continue to Phase 8 (Marketing Integrations), or `REVISE: …` for changes.
+Reply `APPROVE PHASE 8` to continue to Phase 9 (AI Assistant), or `REVISE: …` for changes.

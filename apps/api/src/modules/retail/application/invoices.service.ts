@@ -4,6 +4,7 @@ import { PrismaService } from '../../../shared/prisma/prisma.service';
 import { AuditService } from '../../audit/application/audit.service';
 import { LedgerService } from '../../finance/application/ledger.service';
 import { AutomationService } from '../../automation/application/automation.service';
+import { ConversionService } from '../../marketing/application/conversion.service';
 
 export type InvoiceLineInput = {
   sku?: string;
@@ -22,6 +23,7 @@ export class InvoicesService {
     private readonly audit: AuditService,
     private readonly ledger: LedgerService,
     private readonly automation: AutomationService,
+    private readonly conversions: ConversionService,
   ) {}
 
   async list(
@@ -290,6 +292,18 @@ export class InvoicesService {
         tenantId: input.tenantId,
         triggerType: 'CustomerPurchased',
         payload,
+      })
+      .catch(() => undefined);
+
+    await this.conversions
+      .emitOfflinePurchase({
+        tenantId: input.tenantId,
+        customerId: customer?.id,
+        invoiceId: result.id,
+        value: grandTotal,
+        occurredAt: result.issuedAt,
+        email: customer?.email,
+        mobile: customer?.mobile,
       })
       .catch(() => undefined);
 

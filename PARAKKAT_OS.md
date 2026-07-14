@@ -4,7 +4,7 @@
 
 ## Current Status
 
-**Phase 7 complete** (Notifications + Automation). Awaiting approval before Phase 8 (Marketing Integrations).
+**Phase 8 complete** (Marketing Integrations). Awaiting approval before Phase 9 (AI Assistant).
 
 Start here: **[docs/README.md](./docs/README.md)**
 
@@ -25,4 +25,4 @@ Reply on the PR or agent thread:
 - `REVISE: <notes>` — request design changes
 - `APPROVE WITH CHANGES: <notes>` — accept with modifications
 
-Reply `APPROVE PHASE 7` to continue to Marketing Integrations, or `REVISE: …` for changes.
+Reply `APPROVE PHASE 8` to continue to AI Assistant, or `REVISE: …` for changes.

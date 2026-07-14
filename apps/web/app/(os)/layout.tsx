@@ -39,6 +39,10 @@ const nav = [
   { href: '/finance', label: 'Finance' },
   { href: '/automation/workflows', label: 'Automation' },
   { href: '/notifications', label: 'Notifications' },
+  { href: '/marketing/connect', label: 'Ad connect' },
+  { href: '/marketing/campaigns', label: 'Campaigns' },
+  { href: '/marketing/dashboard', label: 'ROAS' },
+  { href: '/marketing/conversions', label: 'CAPI / OCI' },
   { href: '/settings/users', label: 'Users' },
   { href: '/settings/roles', label: 'Roles' },
   { href: '/settings/audit', label: 'Audit' },
@@ -66,7 +70,7 @@ export default async function OsLayout({ children }: { children: React.ReactNode
       <aside className="w-64 border-r border-white/10 bg-ink-900/60 backdrop-blur-md p-5 flex flex-col gap-8">
         <div>
           <p className="font-display text-2xl text-brass-300">Parakkat OS</p>
-          <p className="text-xs text-mist-200/70 mt-1">Phase 7 · Automation</p>
+          <p className="text-xs text-mist-200/70 mt-1">Phase 8 · Marketing</p>
         </div>
         <TenantSwitcher tenants={uniqueTenants} activeTenantId={active?.id ?? null} />
         <nav className="flex flex-col gap-1">

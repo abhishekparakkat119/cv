@@ -312,3 +312,39 @@ DROP POLICY IF EXISTS notification_dispatches_tenant_isolation ON notification_d
 CREATE POLICY notification_dispatches_tenant_isolation ON notification_dispatches
   USING (app_is_super_admin() OR tenant_id = app_current_tenant_id())
   WITH CHECK (app_is_super_admin() OR tenant_id = app_current_tenant_id());
+
+-- Marketing (Phase 8)
+ALTER TABLE ad_accounts ENABLE ROW LEVEL SECURITY;
+ALTER TABLE ad_accounts NO FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS ad_accounts_tenant_isolation ON ad_accounts;
+CREATE POLICY ad_accounts_tenant_isolation ON ad_accounts
+  USING (app_is_super_admin() OR tenant_id = app_current_tenant_id())
+  WITH CHECK (app_is_super_admin() OR tenant_id = app_current_tenant_id());
+
+ALTER TABLE campaigns ENABLE ROW LEVEL SECURITY;
+ALTER TABLE campaigns NO FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS campaigns_tenant_isolation ON campaigns;
+CREATE POLICY campaigns_tenant_isolation ON campaigns
+  USING (app_is_super_admin() OR tenant_id = app_current_tenant_id())
+  WITH CHECK (app_is_super_admin() OR tenant_id = app_current_tenant_id());
+
+ALTER TABLE campaign_daily_stats ENABLE ROW LEVEL SECURITY;
+ALTER TABLE campaign_daily_stats NO FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS campaign_daily_stats_tenant_isolation ON campaign_daily_stats;
+CREATE POLICY campaign_daily_stats_tenant_isolation ON campaign_daily_stats
+  USING (app_is_super_admin() OR tenant_id = app_current_tenant_id())
+  WITH CHECK (app_is_super_admin() OR tenant_id = app_current_tenant_id());
+
+ALTER TABLE conversion_events ENABLE ROW LEVEL SECURITY;
+ALTER TABLE conversion_events NO FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS conversion_events_tenant_isolation ON conversion_events;
+CREATE POLICY conversion_events_tenant_isolation ON conversion_events
+  USING (app_is_super_admin() OR tenant_id = app_current_tenant_id())
+  WITH CHECK (app_is_super_admin() OR tenant_id = app_current_tenant_id());
+
+ALTER TABLE marketing_budgets ENABLE ROW LEVEL SECURITY;
+ALTER TABLE marketing_budgets NO FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS marketing_budgets_tenant_isolation ON marketing_budgets;
+CREATE POLICY marketing_budgets_tenant_isolation ON marketing_budgets
+  USING (app_is_super_admin() OR tenant_id = app_current_tenant_id())
+  WITH CHECK (app_is_super_admin() OR tenant_id = app_current_tenant_id());
