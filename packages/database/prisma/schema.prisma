@@ -64,6 +64,13 @@ model Tenant {
   kpiSnapshots           KpiSnapshot[]
   aiRecommendations      AiRecommendation[]
   exportJobs             ExportJob[]
+  walkIns                WalkIn[]
+  retailInvoices         RetailInvoice[]
+  footfallSnapshots      FootfallSnapshot[]
+  salesTargets           SalesTarget[]
+  warehouses             Warehouse[]
+  stockItems             StockItem[]
+  stockMovements         StockMovement[]
 
   @@map("tenants")
 }
@@ -88,6 +95,11 @@ model Location {
   appointments Appointment[]
   storeVisits  StoreVisit[]
   kpiSnapshots KpiSnapshot[]
+  walkIns      WalkIn[]
+  retailInvoices RetailInvoice[]
+  footfallSnapshots FootfallSnapshot[]
+  salesTargets SalesTarget[]
+  warehouses   Warehouse[]
 
   @@unique([tenantId, code])
   @@index([tenantId])
@@ -117,6 +129,9 @@ model User {
   tasksAssigned          Task[]     @relation("TaskAssignee")
   tasksCreated           Task[]     @relation("TaskCreator")
   storeVisitsAsSalesperson StoreVisit[] @relation("StoreVisitSalesperson")
+  walkInsAsSalesperson     WalkIn[]     @relation("WalkInSalesperson")
+  retailInvoicesAsSalesperson RetailInvoice[] @relation("InvoiceSalesperson")
+  salesTargets             SalesTarget[]
 
   @@map("users")
 }
@@ -354,6 +369,8 @@ model Customer {
   communications Communication[]
   wishlistItems  WishlistItem[]
   storeVisits    StoreVisit[]
+  walkIns        WalkIn[]
+  retailInvoices RetailInvoice[]
 
   @@unique([tenantId, mobile])
   @@unique([tenantId, email])
@@ -566,4 +583,182 @@ model ExportJob {
 
   @@index([tenantId, createdAt(sort: Desc)])
   @@map("export_jobs")
+}
+
+// ─── Offline Retail (Phase 4) ────────────────────────────────────────────────
+
+enum RetailInvoiceStatus {
+  issued
+  void
+  returned
+}
+
+model WalkIn {
+  id            String   @id @default(uuid()) @db.Uuid
+  tenantId      String   @map("tenant_id") @db.Uuid
+  locationId    String   @map("location_id") @db.Uuid
+  customerId    String?  @map("customer_id") @db.Uuid
+  salespersonId String?  @map("salesperson_id") @db.Uuid
+  arrivedAt     DateTime @map("arrived_at")
+  purpose       String?
+  converted     Boolean  @default(false)
+  invoiceId     String?  @map("invoice_id") @db.Uuid
+  notes         String?
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  tenant      Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  location    Location       @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  customer    Customer?      @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  salesperson User?          @relation("WalkInSalesperson", fields: [salespersonId], references: [id], onDelete: SetNull)
+  invoice     RetailInvoice? @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, locationId, arrivedAt(sort: Desc)])
+  @@map("walk_ins")
+}
+
+model RetailInvoice {
+  id            String              @id @default(uuid()) @db.Uuid
+  tenantId      String              @map("tenant_id") @db.Uuid
+  locationId    String              @map("location_id") @db.Uuid
+  invoiceNumber String              @map("invoice_number")
+  customerId    String?             @map("customer_id") @db.Uuid
+  salespersonId String?             @map("salesperson_id") @db.Uuid
+  currency      String              @default("INR")
+  subtotal      BigInt
+  discountTotal BigInt              @default(0) @map("discount_total")
+  taxTotal      BigInt              @default(0) @map("tax_total")
+  grandTotal    BigInt              @map("grand_total")
+  issuedAt      DateTime            @map("issued_at")
+  status        RetailInvoiceStatus @default(issued)
+  notes         String?
+  createdAt     DateTime            @default(now()) @map("created_at")
+  updatedAt     DateTime            @updatedAt @map("updated_at")
+
+  tenant      Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  location    Location            @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  customer    Customer?           @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  salesperson User?               @relation("InvoiceSalesperson", fields: [salespersonId], references: [id], onDelete: SetNull)
+  lines       RetailInvoiceLine[]
+  walkIns     WalkIn[]
+
+  @@unique([tenantId, invoiceNumber])
+  @@index([tenantId, locationId, issuedAt(sort: Desc)])
+  @@index([tenantId, salespersonId, issuedAt(sort: Desc)])
+  @@map("retail_invoices")
+}
+
+model RetailInvoiceLine {
+  id        String @id @default(uuid()) @db.Uuid
+  invoiceId String @map("invoice_id") @db.Uuid
+  tenantId  String @map("tenant_id") @db.Uuid
+  sku       String?
+  title     String
+  qty       Int
+  unitPrice BigInt @map("unit_price")
+  discount  BigInt @default(0)
+  tax       BigInt @default(0)
+  lineTotal BigInt @map("line_total")
+  barcode   String?
+
+  invoice RetailInvoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+
+  @@index([invoiceId])
+  @@map("retail_invoice_lines")
+}
+
+model FootfallSnapshot {
+  id         String   @id @default(uuid()) @db.Uuid
+  tenantId   String   @map("tenant_id") @db.Uuid
+  locationId String   @map("location_id") @db.Uuid
+  date       DateTime @db.Date
+  count      Int
+  source     String   @default("manual") // manual | sensor | estimated
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  tenant   Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  location Location @relation(fields: [locationId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, locationId, date])
+  @@map("footfall_snapshots")
+}
+
+model SalesTarget {
+  id           String   @id @default(uuid()) @db.Uuid
+  tenantId     String   @map("tenant_id") @db.Uuid
+  locationId   String?  @map("location_id") @db.Uuid
+  userId       String?  @map("user_id") @db.Uuid
+  periodType   String   @map("period_type") // daily | monthly
+  periodStart  DateTime @map("period_start") @db.Date
+  targetAmount BigInt   @map("target_amount")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  tenant   Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  location Location? @relation(fields: [locationId], references: [id], onDelete: SetNull)
+  user     User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@unique([tenantId, locationId, userId, periodType, periodStart])
+  @@index([tenantId, periodType, periodStart])
+  @@map("sales_targets")
+}
+
+// Minimal inventory for invoice stock movements (expanded in Phase 6)
+model Warehouse {
+  id         String   @id @default(uuid()) @db.Uuid
+  tenantId   String   @map("tenant_id") @db.Uuid
+  locationId String?  @map("location_id") @db.Uuid
+  name       String
+  code       String
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  tenant     Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  location   Location?       @relation(fields: [locationId], references: [id], onDelete: SetNull)
+  stockItems StockItem[]
+  movements  StockMovement[]
+
+  @@unique([tenantId, code])
+  @@map("warehouses")
+}
+
+model StockItem {
+  id           String @id @default(uuid()) @db.Uuid
+  tenantId     String @map("tenant_id") @db.Uuid
+  warehouseId  String @map("warehouse_id") @db.Uuid
+  sku          String
+  title        String?
+  onHand       Int    @default(0) @map("on_hand")
+  reserved     Int    @default(0)
+  reorderPoint Int?   @map("reorder_point")
+
+  tenant    Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  warehouse Warehouse       @relation(fields: [warehouseId], references: [id], onDelete: Cascade)
+  movements StockMovement[]
+
+  @@unique([warehouseId, sku])
+  @@index([tenantId, sku])
+  @@map("stock_items")
+}
+
+model StockMovement {
+  id            String   @id @default(uuid()) @db.Uuid
+  tenantId      String   @map("tenant_id") @db.Uuid
+  warehouseId   String   @map("warehouse_id") @db.Uuid
+  stockItemId   String?  @map("stock_item_id") @db.Uuid
+  sku           String
+  qtyDelta      Int      @map("qty_delta")
+  reason        String   // sale | purchase | transfer | adjustment | return
+  referenceType String?  @map("reference_type")
+  referenceId   String?  @map("reference_id")
+  occurredAt    DateTime @map("occurred_at")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  tenant    Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  warehouse Warehouse  @relation(fields: [warehouseId], references: [id], onDelete: Cascade)
+  stockItem StockItem? @relation(fields: [stockItemId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, occurredAt(sort: Desc)])
+  @@index([referenceType, referenceId])
+  @@map("stock_movements")
 }

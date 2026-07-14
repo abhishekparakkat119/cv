@@ -18,8 +18,9 @@ Approval replies:
 | 0 | Foundation (Monorepo Scaffold) | ✅ Complete |
 | 1 | Identity, Tenancy, Security | ✅ Complete |
 | 2 | CRM Core | ✅ Complete |
-| 3 | Executive Dashboard + Analytics | ✅ Complete — awaiting approval |
-| 4+ | Offline Retail / … | ⏳ Blocked on Phase 3 approval |
+| 3 | Executive Dashboard + Analytics | ✅ Complete |
+| 4 | Offline Retail (Jewels) | ✅ Complete — awaiting approval |
+| 5+ | Ecommerce / … | ⏳ Blocked on Phase 4 approval |
 
 ---
 
@@ -100,6 +101,8 @@ Approval replies:
 - Link invoices → CRM customer + inventory movements
 
 **Exit criteria:** Store manager can capture daily operations end-to-end.
+
+**Implemented in:** `cursor/parakkat-os-phase-4-c18a`
 
 ---
 

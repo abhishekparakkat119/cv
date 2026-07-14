@@ -4,7 +4,7 @@
 
 ## Current Status
 
-**Phase 3 complete** (Executive Dashboard + Analytics). Awaiting approval before Phase 4 (Offline Retail).
+**Phase 4 complete** (Offline Retail — Jewels). Awaiting approval before Phase 5 (Shopify Ecommerce).
 
 Start here: **[docs/README.md](./docs/README.md)**
 
@@ -25,4 +25,4 @@ Reply on the PR or agent thread:
 - `REVISE: <notes>` — request design changes
 - `APPROVE WITH CHANGES: <notes>` — accept with modifications
 
-Reply `APPROVE PHASE 3` to continue to Offline Retail, or `REVISE: …` for changes.
+Reply `APPROVE PHASE 4` to continue to Shopify Ecommerce, or `REVISE: …` for changes.

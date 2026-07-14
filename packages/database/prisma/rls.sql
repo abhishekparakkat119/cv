@@ -126,3 +126,60 @@ DROP POLICY IF EXISTS export_jobs_tenant_isolation ON export_jobs;
 CREATE POLICY export_jobs_tenant_isolation ON export_jobs
   USING (app_is_super_admin() OR tenant_id = app_current_tenant_id())
   WITH CHECK (app_is_super_admin() OR tenant_id = app_current_tenant_id());
+
+-- Offline Retail (Phase 4)
+ALTER TABLE walk_ins ENABLE ROW LEVEL SECURITY;
+ALTER TABLE walk_ins NO FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS walk_ins_tenant_isolation ON walk_ins;
+CREATE POLICY walk_ins_tenant_isolation ON walk_ins
+  USING (app_is_super_admin() OR tenant_id = app_current_tenant_id())
+  WITH CHECK (app_is_super_admin() OR tenant_id = app_current_tenant_id());
+
+ALTER TABLE retail_invoices ENABLE ROW LEVEL SECURITY;
+ALTER TABLE retail_invoices NO FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS retail_invoices_tenant_isolation ON retail_invoices;
+CREATE POLICY retail_invoices_tenant_isolation ON retail_invoices
+  USING (app_is_super_admin() OR tenant_id = app_current_tenant_id())
+  WITH CHECK (app_is_super_admin() OR tenant_id = app_current_tenant_id());
+
+ALTER TABLE retail_invoice_lines ENABLE ROW LEVEL SECURITY;
+ALTER TABLE retail_invoice_lines NO FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS retail_invoice_lines_tenant_isolation ON retail_invoice_lines;
+CREATE POLICY retail_invoice_lines_tenant_isolation ON retail_invoice_lines
+  USING (app_is_super_admin() OR tenant_id = app_current_tenant_id())
+  WITH CHECK (app_is_super_admin() OR tenant_id = app_current_tenant_id());
+
+ALTER TABLE footfall_snapshots ENABLE ROW LEVEL SECURITY;
+ALTER TABLE footfall_snapshots NO FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS footfall_snapshots_tenant_isolation ON footfall_snapshots;
+CREATE POLICY footfall_snapshots_tenant_isolation ON footfall_snapshots
+  USING (app_is_super_admin() OR tenant_id = app_current_tenant_id())
+  WITH CHECK (app_is_super_admin() OR tenant_id = app_current_tenant_id());
+
+ALTER TABLE sales_targets ENABLE ROW LEVEL SECURITY;
+ALTER TABLE sales_targets NO FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS sales_targets_tenant_isolation ON sales_targets;
+CREATE POLICY sales_targets_tenant_isolation ON sales_targets
+  USING (app_is_super_admin() OR tenant_id = app_current_tenant_id())
+  WITH CHECK (app_is_super_admin() OR tenant_id = app_current_tenant_id());
+
+ALTER TABLE warehouses ENABLE ROW LEVEL SECURITY;
+ALTER TABLE warehouses NO FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS warehouses_tenant_isolation ON warehouses;
+CREATE POLICY warehouses_tenant_isolation ON warehouses
+  USING (app_is_super_admin() OR tenant_id = app_current_tenant_id())
+  WITH CHECK (app_is_super_admin() OR tenant_id = app_current_tenant_id());
+
+ALTER TABLE stock_items ENABLE ROW LEVEL SECURITY;
+ALTER TABLE stock_items NO FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS stock_items_tenant_isolation ON stock_items;
+CREATE POLICY stock_items_tenant_isolation ON stock_items
+  USING (app_is_super_admin() OR tenant_id = app_current_tenant_id())
+  WITH CHECK (app_is_super_admin() OR tenant_id = app_current_tenant_id());
+
+ALTER TABLE stock_movements ENABLE ROW LEVEL SECURITY;
+ALTER TABLE stock_movements NO FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS stock_movements_tenant_isolation ON stock_movements;
+CREATE POLICY stock_movements_tenant_isolation ON stock_movements
+  USING (app_is_super_admin() OR tenant_id = app_current_tenant_id())
+  WITH CHECK (app_is_super_admin() OR tenant_id = app_current_tenant_id());

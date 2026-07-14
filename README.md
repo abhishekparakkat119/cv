@@ -49,15 +49,14 @@ pnpm dev
 | `admin@parakkat.os` | `ChangeMe!123` | super_admin (Jewels + Resorts) |
 | `jewels.admin@parakkat.os` | `ChangeMe!123` | tenant_admin (Jewels) |
 
-## Phase 3 capabilities
+## Phase 4 capabilities
 
-- Executive dashboard KPIs (revenue, profit, offline/online, ROAS, MER, CAC, LTV, footfall, conversion, inventory, retention)
-- ECharts revenue trend + ranking charts
-- Date / store filters and store·product·campaign compare
-- AI recommendation cards
-- Export Excel (CSV v1) / PDF (JSON v1)
-- Daily KPI rollup worker heartbeat
+- Walk-in capture linked to CRM customers
+- Retail invoices (paise) with line items, CRM LTV increment, and stock deduction + movements
+- Footfall snapshots and daily/monthly sales targets
+- Store & salesperson performance (conversion, avg billing, target achievement)
+- Demo seed: bridal SKU stock, today’s footfall/targets, sample walk-in
 
 ## Approval gate
 
-Reply `APPROVE PHASE 3` to continue to Phase 4 (Offline Retail), or `REVISE: …` for changes.
+Reply `APPROVE PHASE 4` to continue to Phase 5 (Shopify Ecommerce), or `REVISE: …` for changes.

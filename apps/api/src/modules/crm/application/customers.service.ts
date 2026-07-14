@@ -113,7 +113,13 @@ export class CustomersService {
       wishlistItems: customer.wishlistItems,
       storeVisits: customer.storeVisits,
       communications: customer.communications,
-      leads: customer.leads,
+      leads: customer.leads.map((lead) => ({
+        ...lead,
+        expectedValue:
+          lead.expectedValue === null || lead.expectedValue === undefined
+            ? lead.expectedValue
+            : lead.expectedValue.toString(),
+      })),
       tasks: customer.tasks,
       appointments: customer.appointments,
     };

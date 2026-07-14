@@ -171,6 +171,7 @@ async function seedTenantsAndUsers() {
 
   await seedCrmDemo(jewels.id, admin.id, jewelsAdmin.id);
   await seedAnalyticsDemo(jewels.id, admin.id, jewelsAdmin.id);
+  await seedRetailDemo(jewels.id, admin.id, jewelsAdmin.id);
 
   console.log('Seeded tenants:', jewels.slug, resorts.slug);
   console.log(
@@ -616,6 +617,111 @@ async function upsertKpiNum(
       valueNum,
     },
   });
+}
+
+
+async function seedRetailDemo(tenantId: string, adminId: string, salespersonId: string) {
+  const thrissur = await prisma.location.findFirst({ where: { tenantId, code: 'THR-01' } });
+  const ernakulam = await prisma.location.findFirst({ where: { tenantId, code: 'EKM-01' } });
+  if (!thrissur || !ernakulam) return;
+
+  const ananya = await prisma.customer.findFirst({
+    where: { tenantId, mobile: '+919876543210' },
+  });
+
+  for (const loc of [thrissur, ernakulam]) {
+    const whCode = `WH-${loc.code}`;
+    let warehouse = await prisma.warehouse.findUnique({
+      where: { tenantId_code: { tenantId, code: whCode } },
+    });
+    if (!warehouse) {
+      warehouse = await prisma.warehouse.create({
+        data: {
+          tenantId,
+          locationId: loc.id,
+          code: whCode,
+          name: `${loc.name} Floor Stock`,
+        },
+      });
+    }
+    const sku = 'BRIDAL-NG-01';
+    const stock = await prisma.stockItem.findUnique({
+      where: { warehouseId_sku: { warehouseId: warehouse.id, sku } },
+    });
+    if (!stock) {
+      await prisma.stockItem.create({
+        data: {
+          tenantId,
+          warehouseId: warehouse.id,
+          sku,
+          title: 'Rose-gold bridal necklace',
+          onHand: 12,
+          reorderPoint: 3,
+        },
+      });
+    }
+
+    const today = new Date();
+    const day = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()));
+    await prisma.footfallSnapshot.upsert({
+      where: {
+        tenantId_locationId_date: {
+          tenantId,
+          locationId: loc.id,
+          date: day,
+        },
+      },
+      update: { count: loc.code === 'THR-01' ? 86 : 64 },
+      create: {
+        tenantId,
+        locationId: loc.id,
+        date: day,
+        count: loc.code === 'THR-01' ? 86 : 64,
+        source: 'manual',
+      },
+    });
+
+    const existingTarget = await prisma.salesTarget.findFirst({
+      where: {
+        tenantId,
+        locationId: loc.id,
+        userId: null,
+        periodType: 'daily',
+        periodStart: day,
+      },
+    });
+    if (!existingTarget) {
+      await prisma.salesTarget.create({
+        data: {
+          tenantId,
+          locationId: loc.id,
+          periodType: 'daily',
+          periodStart: day,
+          targetAmount: BigInt(loc.code === 'THR-01' ? 50_00_000_00 : 35_00_000_00),
+        },
+      });
+    }
+  }
+
+  const existingWalkIn = await prisma.walkIn.findFirst({
+    where: { tenantId, locationId: thrissur.id, purpose: 'Bridal browsing seed' },
+  });
+  if (!existingWalkIn) {
+    await prisma.walkIn.create({
+      data: {
+        tenantId,
+        locationId: thrissur.id,
+        customerId: ananya?.id,
+        salespersonId,
+        arrivedAt: new Date(),
+        purpose: 'Bridal browsing seed',
+        converted: false,
+        notes: 'Seeded walk-in for Phase 4 demo',
+      },
+    });
+  }
+
+  console.log('Seeded offline retail demo for', tenantId);
 }
 
 async function main() {
